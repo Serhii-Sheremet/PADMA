@@ -34,10 +34,11 @@ namespace PADMA.Core.Utilities
 
             var result = new List<PanchangaSegment>();
 
-            // start/end of day in local time, respecting DST
-            var offset = tz.GetUtcOffset(dayLocal);
-            var dayStartLocal = new DateTimeOffset(dayLocal.Date, offset);
-            var dayEndLocal = dayStartLocal.AddDays(1);
+            // Day boundaries in UTC. On DST change days the local day is 23h or 25h long,
+            // so the end must be derived from next day's local midnight, not start + 24h.
+            var dayStartLocal = DateTime.SpecifyKind(dayLocal.Date, DateTimeKind.Unspecified);
+            var dayStartUtc = TimeZoneInfo.ConvertTimeToUtc(dayStartLocal, tz);
+            var dayEndUtc = TimeZoneInfo.ConvertTimeToUtc(dayStartLocal.AddDays(1), tz);
 
             foreach (var slice in slicesUtc)
             {
@@ -47,16 +48,16 @@ namespace PADMA.Core.Utilities
                 var sliceStartLocal = TimeZoneInfo.ConvertTimeFromUtc(sliceStartUtc, tz);
                 var sliceEndLocal = TimeZoneInfo.ConvertTimeFromUtc(sliceEndUtc, tz);
 
-                // convert slice bounds to local time
-                var startLocal = new DateTimeOffset(slice.StartUtc, TimeSpan.Zero).ToOffset(offset);
-                var endLocal = new DateTimeOffset(slice.EndUtc, TimeSpan.Zero).ToOffset(offset);
+                // intersect with current day (in UTC, so the extra/missing DST hour is handled)
+                var effStartUtc = sliceStartUtc > dayStartUtc ? sliceStartUtc : dayStartUtc;
+                var effEndUtc = sliceEndUtc < dayEndUtc ? sliceEndUtc : dayEndUtc;
 
-                // intersect with current day
-                var effStart = startLocal > dayStartLocal ? startLocal : dayStartLocal;
-                var effEnd = endLocal < dayEndLocal ? endLocal : dayEndLocal;
-
-                if (effEnd <= effStart)
+                if (effEndUtc <= effStartUtc)
                     continue;
+
+                // profile-local wall clock time (not the device time zone)
+                var effStart = TimeZoneInfo.ConvertTimeFromUtc(effStartUtc, tz);
+                var effEnd = TimeZoneInfo.ConvertTimeFromUtc(effEndUtc, tz);
 
                 var colorCode = getColorCode(slice);
                 var color = cache.GetColor(colorCode);
@@ -66,14 +67,10 @@ namespace PADMA.Core.Utilities
 
                 if (!string.IsNullOrWhiteSpace(core))
                 {
-                    // dayLocal is a local date; recompute the day boundary (00:00) for this calendar day
-                    dayStartLocal = dayLocal.Date; // 00:00 local time
-                    startLocal = effStart.LocalDateTime;
-
                     // if the segment doesn't start exactly at the day boundary, show the time
-                    if (startLocal > dayStartLocal.AddSeconds(1)) // small tolerance
+                    if (effStartUtc > dayStartUtc.AddSeconds(1)) // small tolerance
                     {
-                        text = includeStartTimeInText ? $"{startLocal:HH:mm} {core}" : $"{ core}";
+                        text = includeStartTimeInText ? $"{effStart:HH:mm} {core}" : $"{ core}";
                     }
                 }
 
@@ -81,8 +78,8 @@ namespace PADMA.Core.Utilities
                 {
                     TransitStart = sliceStartLocal,
                     TransitEnd = sliceEndLocal,
-                    Start = effStart.LocalDateTime,
-                    End = effEnd.LocalDateTime,
+                    Start = effStart,
+                    End = effEnd,
                     Color = color,
                     Text = text,
                     TransitKind = getKind?.Invoke(slice) ?? ETransitKind.Unknown,
