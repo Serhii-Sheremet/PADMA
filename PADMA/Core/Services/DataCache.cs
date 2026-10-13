@@ -264,6 +264,27 @@ namespace PADMA.Core.Services
             ProfileContextUpdated?.Invoke();
         }
 
+        /// <summary>
+        /// Makes the profile active for calculations ("Choose" on the profiles page).
+        /// Navigation is left to the caller.
+        /// </summary>
+        public async Task ActivateProfileAsync(Profile profile, DatabaseService db)
+        {
+            ReloadProfiles(db, setActiveToDefault: false);
+            ActiveProfile = profile;
+            ReloadLocations(db);
+            await ProfileContextService.RebuildAsync();
+
+            MessagingCenter.Send<object>(this, "ProfileChanged");
+
+            // refresh note reminders for the newly active profile
+            var reminder = ServiceLocator.Services.GetService<IUserNoteReminderService>();
+            if (reminder != null)
+                await reminder.RefreshAsync();
+
+            PADMA.Core.Analysis.SwissAnalysis.ClearZodiacBoundaryCache();
+        }
+
         public AppLocation? GetLocationById(int id)
         {
             return LocationList.FirstOrDefault(l => l.Id == id);

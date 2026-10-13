@@ -198,18 +198,7 @@ namespace PADMA.Pages
             var lang = DataCache.Instance.CurrentLanguageCode;
             await RunBusyAsync(Localization.GetLocalizedText("Switching profile…", lang), async () =>
             {
-                DataCache.Instance.ActiveProfile = profile;
-                DataCache.Instance.ReloadLocations(_database);
-                await DataCache.Instance.ProfileContextService.RebuildAsync();
-
-                MessagingCenter.Send<object>(this, "ProfileChanged");
-
-                // refresh note reminders for the newly active profile
-                var reminder = ServiceLocator.Services.GetService<IUserNoteReminderService>();
-                if (reminder != null)
-                    await reminder.RefreshAsync();
-
-                SwissAnalysis.ClearZodiacBoundaryCache();
+                await DataCache.Instance.ActivateProfileAsync(profile, _database);
                 ClearSelection();
 
                 await Shell.Current.GoToAsync("//main", true);

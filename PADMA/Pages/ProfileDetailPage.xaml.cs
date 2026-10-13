@@ -24,6 +24,8 @@ public partial class ProfileDetailPage : ContentPage
     private bool _isInitializing = false;
     private string? _snapshotJson;
     private bool _ignoreNextNavigating = false;
+    private bool _firstProfileSaved = false;
+    private bool _activateAfterSave = false;
     private bool _skipSnapshotOnce = false; // не обновлять снапшот при следующем OnAppearing
 
     private enum ProfileUiMode
@@ -279,6 +281,9 @@ public partial class ProfileDetailPage : ContentPage
         {
             bool saved = await SaveProfileAsync();
             if (!saved) return; // валидация не прошла — остаёмся
+
+            if (await TryFinishFirstProfileAsync())
+                return;
         }
         else
         {
@@ -295,6 +300,36 @@ public partial class ProfileDetailPage : ContentPage
     {
         _ignoreNextNavigating = true;
         await Shell.Current.GoToAsync("//profiles", true);
+    }
+
+    /// <summary>
+    /// After the first profile is saved the details page is always closed:
+    /// "Yes" makes the profile active and opens the main page, "No" returns to the profiles list.
+    /// Returns true when navigated away.
+    /// </summary>
+    private async Task<bool> TryFinishFirstProfileAsync()
+    {
+        if (!_firstProfileSaved || _profile == null)
+            return false;
+
+        _firstProfileSaved = false;
+        bool activate = _activateAfterSave;
+        _activateAfterSave = false;
+
+        var profile = activate ? _database.GetProfileById(_profile.Id) : null;
+        if (profile != null)
+        {
+            await DataCache.Instance.ActivateProfileAsync(profile, _database);
+
+            // pop the details page first, so "Profiles" opens the list next time
+            _ignoreNextNavigating = true;
+            await Shell.Current.GoToAsync("//profiles", false);
+            await Shell.Current.GoToAsync("//main", true);
+            return true;
+        }
+
+        await GoBackAsync();
+        return true;
     }
 
     private async void OnCloseClicked(object sender, EventArgs e)
@@ -408,6 +443,7 @@ public partial class ProfileDetailPage : ContentPage
             }
 
             bool saveAsNew = false;
+            bool isFirstProfile = false;
             // if editing an existing profile and key calculation-related fields changed,
             // let the user choose whether to update current profile or save as new
             if (_mode == ProfileUiMode.Edit && calcRelevantChanged)
@@ -499,6 +535,14 @@ public partial class ProfileDetailPage : ContentPage
             {
                 _database.AddProfile(_profile);
                 ProfileId = _profile.Id;
+
+                // the very first profile becomes default right away
+                if (_database.GetProfiles().Count() == 1)
+                {
+                    _database.SetDefaultProfile(_profile.Id);
+                    _profile.Checked = true;
+                    isFirstProfile = true;
+                }
             }
             else
             {
@@ -526,9 +570,23 @@ public partial class ProfileDetailPage : ContentPage
             _snapshotJson = System.Text.Json.JsonSerializer.Serialize(_profile);
             _tempProfile = null;
 
+            if (isFirstProfile)
+            {
+                // offer to choose the first profile for calculations right away
+                _firstProfileSaved = true;
+                _activateAfterSave = await DisplayAlert(
+                    Localization.GetLocalizedText("Saved", lang),
+                    $"{Localization.GetLocalizedText("Profile saved successfully.", lang)}\n\n" +
+                    Localization.GetLocalizedText("Calculate transits for this profile now?", lang),
+                    Localization.GetLocalizedText("Yes", lang),
+                    Localization.GetLocalizedText("No", lang)
+                );
+                return true;
+            }
+
             await DisplayAlert(
                 Localization.GetLocalizedText("Saved", lang),
-                Localization.GetLocalizedText("Profile saved successfully.", lang), 
+                Localization.GetLocalizedText("Profile saved successfully.", lang),
                 "OK"
             );
             return true;
@@ -712,6 +770,8 @@ public partial class ProfileDetailPage : ContentPage
 
         ApplyMode(ProfileUiMode.View);
         _snapshotJson = JsonSerializer.Serialize(_profile);
+
+        await TryFinishFirstProfileAsync();
     }
 
     private void OnEditClicked(object sender, EventArgs e)
