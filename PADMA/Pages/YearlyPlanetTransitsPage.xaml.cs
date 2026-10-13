@@ -390,8 +390,8 @@ public partial class YearlyPlanetTransitsPage : ContentPage
 
     private static bool HasActiveProfile()
     {
-        var profiles = DataCache.Instance.ProfileList;
-        return profiles?.Any(profile => profile.Checked) == true;
+        // ActiveProfile is updated on profile create/choose; ProfileList is only a startup snapshot
+        return DataCache.Instance.ActiveProfile != null;
     }
 
     private static string GetPlanetName(EPlanet planet)

@@ -180,8 +180,8 @@ public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable
 
     private static bool HasActiveProfile()
     {
-        var profiles = DataCache.Instance.ProfileList;
-        return profiles?.Any(p => p.Checked) == true;
+        // ActiveProfile is updated on profile create/choose; ProfileList is only a startup snapshot
+        return DataCache.Instance.ActiveProfile != null;
     }
 
     public MonthlyPlanetTransitsPage()
