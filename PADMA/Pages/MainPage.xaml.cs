@@ -132,8 +132,8 @@ namespace PADMA.Pages
             if (!hasProfiles || !hasActiveProfile)
             {
                 await DisplayAlert(
-                    Localization.GetLocalizedText("Welcome to PADma!", lang),
-                    Localization.GetLocalizedText("CreateProfileHint", lang),
+                    Localization.GetLocalizedText("Welcome!", lang),
+                    $"{Localization.GetLocalizedText("Welcome to PADma!", lang)}\n\n{Localization.GetLocalizedText("CreateProfileHint", lang)}",
                     "OK");
             }
         }

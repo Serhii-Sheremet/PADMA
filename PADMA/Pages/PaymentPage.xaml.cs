@@ -73,7 +73,7 @@ public partial class PaymentPage : ContentPage
         var lang = DataCache.Instance.CurrentLanguageCode;
         Title = $"{Localization.GetLocalizedText("Support", lang)} PADma";
 
-        lblDesclabel.Text = $"PADma {Localization.GetLocalizedText("is an independent project.", lang)}";
+        lblDesclabel.Text = $"{Localization.GetLocalizedText("Personal Astrological Diary", lang)} {Localization.GetLocalizedText("is an independent project.", lang)}";
         lblSubDesclabel.Text = Localization.GetLocalizedText("If you find it useful, you can support its development.", lang);
         btnPayPalSupport.Text = $"{Localization.GetLocalizedText("Support via", lang)} PayPal";
         btnKoFiSupport.Text = $"{Localization.GetLocalizedText("Support via", lang)} Ko-fi";
