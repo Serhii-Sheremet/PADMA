@@ -11,12 +11,28 @@ public partial class App : Application
         InitializeComponent();
 
         UserAppTheme = AppTheme.Light;
-        MainPage = new AppShell();
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(new AppShell());
     }
     
     protected override async void OnStart()
     {
         base.OnStart();
+
+#if IOS
+        // On iOS (UIScene lifecycle) OnStart is the reliable startup hook; Android uses the activity OnCreate hook in MauiProgram.
+        try
+        {
+            await EnsureDefaultProfileContextAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileContext] OnStart failed: {ex}");
+        }
+#endif
 
         /*
         try

@@ -42,19 +42,6 @@ public static class MauiProgram
                 });
             #endif
             
-            #if IOS
-                        events.AddiOS(ios =>
-                        {
-                            ios.OnActivated(app =>
-                            {
-                                Microsoft.Maui.Controls.Application.Current?.Dispatcher.Dispatch(async () =>
-                                {
-                                    if (Microsoft.Maui.Controls.Application.Current is App mauiApp)
-                                        await mauiApp.EnsureDefaultProfileContextAsync();
-                                });
-                            });
-                        });
-            #endif
         });
 
         var syncfusionKey = BuildSecrets.SyncfusionLicenseKey;
