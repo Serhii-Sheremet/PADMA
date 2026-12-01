@@ -631,8 +631,8 @@ namespace PADMA.Pages
                 OnPropertyChanged(nameof(HasTooltipHeaderAndBlocks));
             };
 
-            MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-            MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+            AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+            AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
             {
                 // язык уже сохранён в БД + Refresh вызывается на MainPage или в LanguagePage
                 // тут нам достаточно пересобрать отображаемые колонки
@@ -3166,8 +3166,8 @@ namespace PADMA.Pages
             {
                 _timeSyncInProgress = true;
 
-                var start = StartTimePicker.Time;
-                var end = EndTimePicker.Time;
+                var start = StartTimePicker.Time ?? TimeSpan.Zero;
+                var end = EndTimePicker.Time ?? TimeSpan.Zero;
 
                 if (start >= end)
                 {
@@ -3195,8 +3195,8 @@ namespace PADMA.Pages
             {
                 _timeSyncInProgress = true;
 
-                var start = StartTimePicker.Time;
-                var end = EndTimePicker.Time;
+                var start = StartTimePicker.Time ?? TimeSpan.Zero;
+                var end = EndTimePicker.Time ?? TimeSpan.Zero;
 
                 if (end <= start)
                 {
@@ -3243,7 +3243,7 @@ namespace PADMA.Pages
             CloseUserEventOverlay();
             BuildEventsSegments(Day.Date);
 
-            MessagingCenter.Send<object>(this, "UserEventsChanged");
+            AppMessenger.Send<object>(this, "UserEventsChanged");
         }
 
         private void CloseUserEventOverlay()
@@ -3269,8 +3269,8 @@ namespace PADMA.Pages
             int profileId = ctx.ProfileId;
 
             // читаем UI
-            var startTime = StartTimePicker.Time;
-            var endTime = EndTimePicker.Time;
+            var startTime = StartTimePicker.Time ?? TimeSpan.Zero;
+            var endTime = EndTimePicker.Time ?? TimeSpan.Zero;
 
             var start = dayLocal.Add(startTime);
             var end = dayLocal.Add(endTime);
@@ -3345,7 +3345,7 @@ namespace PADMA.Pages
             CloseUserEventOverlay();
             BuildEventsSegments(Day.Date);
 
-            MessagingCenter.Send<object>(this, "UserEventsChanged");
+            AppMessenger.Send<object>(this, "UserEventsChanged");
         }
 
         private void OnEventColorChanged(object sender, Syncfusion.Maui.Inputs.ColorChangedEventArgs e)

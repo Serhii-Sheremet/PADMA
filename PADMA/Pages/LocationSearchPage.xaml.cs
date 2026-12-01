@@ -286,7 +286,7 @@ public partial class LocationSearchPage : ContentPage
         // НИЧЕГО НЕ СОХРАНЯЕМ В БАЗУ ЗДЕСЬ
 
         // Просто отправляем выбранное AppLocation наверх
-        MessagingCenter.Send(this, "LocationSelected", (Mode, _selected));
+        AppMessenger.Send(this, "LocationSelected", (Mode, _selected));
         await Shell.Current.GoToAsync("..", true);
     }
 

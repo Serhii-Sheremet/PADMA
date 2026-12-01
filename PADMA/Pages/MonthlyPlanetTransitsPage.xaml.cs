@@ -200,8 +200,8 @@ public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable
 
         _dayNavBuilder = new MonthlyDayNavBundleBuilder(dayService);
 
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-        MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
         {
             _needsRefreshAfterConfig = true;
 
@@ -209,8 +209,8 @@ public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable
                 shell.RefreshFlyoutTitles();
         });
 
-        MessagingCenter.Unsubscribe<object>(this, "ProfileChanged");
-        MessagingCenter.Subscribe<object>(this, "ProfileChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "ProfileChanged");
+        AppMessenger.Subscribe<object>(this, "ProfileChanged", _ =>
         {
             Vm?.ReloadCultureAndRefresh();
         });

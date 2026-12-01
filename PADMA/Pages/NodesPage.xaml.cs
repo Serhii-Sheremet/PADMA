@@ -69,7 +69,7 @@ namespace PADMA.Pages
 
                 DataCache.Instance.Refresh(db);
                 SwissAnalysis.ClearZodiacBoundaryCache();
-                MessagingCenter.Send<object>(this, "SettingsChanged");
+                AppMessenger.Send<object>(this, "SettingsChanged");
             }
         }
     }

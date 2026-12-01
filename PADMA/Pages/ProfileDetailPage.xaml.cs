@@ -43,13 +43,13 @@ public partial class ProfileDetailPage : ContentPage
         _database = database;
 
         // подписка на выбор локации
-        MessagingCenter.Unsubscribe<LocationSearchPage, (string, AppLocation)>(this, "LocationSelected");
-        MessagingCenter.Subscribe<LocationSearchPage, (string, AppLocation)>(
+        AppMessenger.Unsubscribe<LocationSearchPage, (string, AppLocation)>(this, "LocationSelected");
+        AppMessenger.Subscribe<LocationSearchPage, (string, AppLocation)>(
             this, "LocationSelected", OnLocationSelected);
 
         // подписка на тюнинг даты/времени рождения из превью карты
-        MessagingCenter.Unsubscribe<BirthChartPreviewPage, DateTime>(this, "BirthDateTimeSelected");
-        MessagingCenter.Subscribe<BirthChartPreviewPage, DateTime>(
+        AppMessenger.Unsubscribe<BirthChartPreviewPage, DateTime>(this, "BirthDateTimeSelected");
+        AppMessenger.Subscribe<BirthChartPreviewPage, DateTime>(
             this, "BirthDateTimeSelected", OnBirthDateTimeSelected);
 
         // перехват системной стрелки "Назад"
@@ -72,8 +72,8 @@ public partial class ProfileDetailPage : ContentPage
         if (_isInitializing || _profile == null) return;
 
         // сохраняем время, меняем только дату
-        var t = timeOfBirthTime.Time;
-        _profile.DateOfBirth = e.NewDate.Date + t;
+        var t = timeOfBirthTime.Time ?? TimeSpan.Zero;
+        _profile.DateOfBirth = (e.NewDate ?? DateTime.Today).Date + t;
         RefreshLocationLabels();
 
         MarkChanged();
@@ -85,8 +85,8 @@ public partial class ProfileDetailPage : ContentPage
         if (_isInitializing || _profile == null) return;
 
         // сохраняем дату, меняем только время
-        var d = dateOfBirthDate.Date;
-        var t = timeOfBirthTime.Time;
+        var d = dateOfBirthDate.Date ?? DateTime.Today;
+        var t = timeOfBirthTime.Time ?? TimeSpan.Zero;
         _profile.DateOfBirth = d.Date + t;
         RefreshLocationLabels();
 
@@ -356,7 +356,7 @@ public partial class ProfileDetailPage : ContentPage
         }
 
         // синхронизуем UI -> модель
-        _profile.DateOfBirth = dateOfBirthDate.Date + timeOfBirthTime.Time;
+        _profile.DateOfBirth = (dateOfBirthDate.Date ?? DateTime.Today) + (timeOfBirthTime.Time ?? TimeSpan.Zero);
 
         // проверки
         if (string.IsNullOrWhiteSpace(entryProfileName.Text))
@@ -558,7 +558,7 @@ public partial class ProfileDetailPage : ContentPage
                 DataCache.Instance.ReloadLocations(_database);
                 await DataCache.Instance.ProfileContextService.RebuildAsync();
 
-                MessagingCenter.Send<object>(this, "ProfileChanged");
+                AppMessenger.Send<object>(this, "ProfileChanged");
                 SwissAnalysis.ClearZodiacBoundaryCache();
             }
 
@@ -644,7 +644,7 @@ public partial class ProfileDetailPage : ContentPage
     {
         if (!_isEditing) return;
 
-        _profile.DateOfBirth = dateOfBirthDate.Date + timeOfBirthTime.Time;
+        _profile.DateOfBirth = (dateOfBirthDate.Date ?? DateTime.Today) + (timeOfBirthTime.Time ?? TimeSpan.Zero);
         _tempProfile = _profile;
 
         _skipSnapshotOnce = true;  // вернёмся — не перезаписывать снапшот
@@ -655,7 +655,7 @@ public partial class ProfileDetailPage : ContentPage
     {
         if (!_isEditing) return;
 
-        _profile.DateOfBirth = dateOfBirthDate.Date + timeOfBirthTime.Time;
+        _profile.DateOfBirth = (dateOfBirthDate.Date ?? DateTime.Today) + (timeOfBirthTime.Time ?? TimeSpan.Zero);
         _tempProfile = _profile;
 
         _skipSnapshotOnce = true;  // вернёмся — не перезаписывать снапшот
@@ -687,7 +687,7 @@ public partial class ProfileDetailPage : ContentPage
 
         try
         {
-            var birthDateTime = dateOfBirthDate.Date + timeOfBirthTime.Time;
+            var birthDateTime = (dateOfBirthDate.Date ?? DateTime.Today) + (timeOfBirthTime.Time ?? TimeSpan.Zero);
 
             if (!double.TryParse(_birthLocation.Latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var lat) ||
                 !double.TryParse(_birthLocation.Longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var lon))
@@ -823,7 +823,7 @@ public partial class ProfileDetailPage : ContentPage
 
         var lang = DataCache.Instance.CurrentLanguageCode;  
         // Save current draft state before navigation
-        _profile.DateOfBirth = dateOfBirthDate.Date + timeOfBirthTime.Time;
+        _profile.DateOfBirth = (dateOfBirthDate.Date ?? DateTime.Today) + (timeOfBirthTime.Time ?? TimeSpan.Zero);
         _tempProfile = _profile;
         _skipSnapshotOnce = true;
 

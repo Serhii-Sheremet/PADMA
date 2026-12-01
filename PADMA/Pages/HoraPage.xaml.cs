@@ -78,7 +78,7 @@ namespace PADMA.Pages
                 var db = ServiceLocator.Services.GetService<DatabaseService>();
                 db.SetAppSettingActive("HORA", _currentSettingCode);
                 DataCache.Instance.Refresh(db);
-                MessagingCenter.Send<object>(this, "SettingsChanged");
+                AppMessenger.Send<object>(this, "SettingsChanged");
             }
         }
     }

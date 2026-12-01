@@ -32,8 +32,8 @@ namespace PADMA.Pages
             var popup = new MonthPickerPopup(culture, Vm.Year, Vm.Month);
             var dayService = ServiceLocator.Services.GetService<IDayComputationService>();
 
-            MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-            MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+            AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+            AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
             {
                 dayService?.InvalidateAll();
                 _needsRefreshAfterConfig = true;
@@ -42,8 +42,8 @@ namespace PADMA.Pages
                     shell.RefreshFlyoutTitles();
             });
             
-            MessagingCenter.Unsubscribe<object>(this, "ProfileChanged");
-            MessagingCenter.Subscribe<object>(this, "ProfileChanged", _ =>
+            AppMessenger.Unsubscribe<object>(this, "ProfileChanged");
+            AppMessenger.Subscribe<object>(this, "ProfileChanged", _ =>
             {
                 dayService?.InvalidateAll();
 
@@ -51,8 +51,8 @@ namespace PADMA.Pages
                 UpdateDaysHeader();
             });
 
-            MessagingCenter.Unsubscribe<object>(this, "UserEventsChanged");
-            MessagingCenter.Subscribe<object>(this, "UserEventsChanged", _ =>
+            AppMessenger.Unsubscribe<object>(this, "UserEventsChanged");
+            AppMessenger.Subscribe<object>(this, "UserEventsChanged", _ =>
             {
                 Vm?.RebuildCurrentMonth(); // пересоберёт Days, и HasUserEvents подтянется из кеша
                 UpdateDaysHeader();

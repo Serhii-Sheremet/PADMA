@@ -76,8 +76,8 @@ public partial class YearlyPlanetTransitsPage : ContentPage
         BindingContext = new YearlyPlanetTransitsViewModel();
         Vm.PropertyChanged += OnViewModelPropertyChanged;
 
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-        MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
         {
             _needsRefreshAfterConfig = true;
 
@@ -85,8 +85,8 @@ public partial class YearlyPlanetTransitsPage : ContentPage
                 shell.RefreshFlyoutTitles();
         });
 
-        MessagingCenter.Unsubscribe<object>(this, "ProfileChanged");
-        MessagingCenter.Subscribe<object>(this, "ProfileChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "ProfileChanged");
+        AppMessenger.Subscribe<object>(this, "ProfileChanged", _ =>
         {
             _selectedMonth = null;
             _transitData = null;

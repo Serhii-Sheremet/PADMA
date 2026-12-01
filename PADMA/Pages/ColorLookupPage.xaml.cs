@@ -62,7 +62,7 @@ public partial class ColorLookupPage : ContentPage
     {
         var argb = _selectedArgb == 0 ? _startArgb : _selectedArgb;
 
-        MessagingCenter.Send(this, "ColorSelected", (argb));
+        AppMessenger.Send(this, "ColorSelected", (argb));
 
         await Shell.Current.GoToAsync("..", true);
     }

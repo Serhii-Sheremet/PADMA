@@ -50,7 +50,7 @@ namespace PADMA.Pages
             BindingContext = this;   // so IsBusy/BusyText bindings resolve against code-behind
 
             // (re-)subscribe to the "SettingsChanged" event each time the page is constructed
-            MessagingCenter.Subscribe<object>(this, "SettingsChanged", async _ =>
+            AppMessenger.Subscribe<object>(this, "SettingsChanged", async _ =>
             {
                 _hasConfigChanges = true;
 
@@ -58,13 +58,13 @@ namespace PADMA.Pages
                 await ShowSettingsUpdatedMessage();
             });
 
-            MessagingCenter.Subscribe<object>(this, "NotificationSettingsChanged", async _ =>
+            AppMessenger.Subscribe<object>(this, "NotificationSettingsChanged", async _ =>
             {
                 ApplyLocalization();
                 await ShowSettingsUpdatedMessage();
             });
 
-            MessagingCenter.Subscribe<object>(this, "RetentionPolicyChanged", async _ =>
+            AppMessenger.Subscribe<object>(this, "RetentionPolicyChanged", async _ =>
             {
                 ApplyLocalization();
                 await ShowSettingsUpdatedMessage();
@@ -122,7 +122,7 @@ namespace PADMA.Pages
                 if (_hasConfigChanges)
                 {
                     // so MainPage knows it needs to recalculate/refresh with the new settings
-                    MessagingCenter.Send<object>(this, "ConfigurationHubClosedWithChanges");
+                    AppMessenger.Send<object>(this, "ConfigurationHubClosedWithChanges");
                 }
 
                 await Shell.Current.GoToAsync("//main", true);

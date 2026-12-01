@@ -221,7 +221,7 @@ public partial class BirthChartPreviewPage : ContentPage, IQueryAttributable
 
         if (apply)
         {
-            MessagingCenter.Send(this, "BirthDateTimeSelected", CurrentTransitLocalDateTime);
+            AppMessenger.Send(this, "BirthDateTimeSelected", CurrentTransitLocalDateTime);
         }
 
         _isLeavingConfirmed = true;

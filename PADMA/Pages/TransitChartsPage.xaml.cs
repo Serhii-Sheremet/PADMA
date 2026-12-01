@@ -823,10 +823,13 @@ namespace PADMA.Pages
             if (_isRebuildingTransitDatePicker)
                 return;
 
+            if (e.NewDate is not DateTime newDate)
+                return;
+
             CurrentTransitLocalDateTime = new DateTime(
-                e.NewDate.Year,
-                e.NewDate.Month,
-                e.NewDate.Day,
+                newDate.Year,
+                newDate.Month,
+                newDate.Day,
                 CurrentTransitLocalDateTime.Hour,
                 CurrentTransitLocalDateTime.Minute,
                 CurrentTransitLocalDateTime.Second);
@@ -839,7 +842,7 @@ namespace PADMA.Pages
             if (e.PropertyName != nameof(TimePicker.Time))
                 return;
 
-            var time = transitTimePicker.Time;
+            var time = transitTimePicker.Time ?? TimeSpan.Zero;
 
             CurrentTransitLocalDateTime = new DateTime(
                 CurrentTransitLocalDateTime.Year,

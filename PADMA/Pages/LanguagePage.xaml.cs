@@ -104,7 +104,7 @@ namespace PADMA.Pages
                     // mark the selected language as the active app setting
                     _db.SetAppSettingActive("LANGUAGE", _currentLanguageCode);
                     SetCurrentLanguageCode(_currentLanguageCode);
-                    MessagingCenter.Send<object>(this, "SettingsChanged");
+                    AppMessenger.Send<object>(this, "SettingsChanged");
                 }
             }
 
@@ -123,7 +123,7 @@ namespace PADMA.Pages
                     // mark the selected language as the active app setting
                     _db.SetAppSettingActive("LANGUAGE", _currentLanguageCode);
                     SetCurrentLanguageCode(_currentLanguageCode);
-                    MessagingCenter.Send<object>(this, "SettingsChanged");
+                    AppMessenger.Send<object>(this, "SettingsChanged");
                 }
             }
 

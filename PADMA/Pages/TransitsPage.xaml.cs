@@ -110,7 +110,7 @@ namespace PADMA.Pages
                 DataCache.Instance.Refresh(_db);
 
                 // Отправляем уведомление вверх (в ConfigurationPage и MainPage)
-                MessagingCenter.Send<object>(this, "SettingsChanged");
+                AppMessenger.Send<object>(this, "SettingsChanged");
 
                 _originalSettingCode = _currentSettingCode;
             }

@@ -31,7 +31,7 @@ public partial class ColorSettingsPage : UI.Templates.ConfigBasePage
         LoadColors();
         SelectFirst();
 
-        MessagingCenter.Subscribe<ColorLookupPage, int>(
+        AppMessenger.Subscribe<ColorLookupPage, int>(
             this,
             "ColorSelected",
             (sender, argb) => ApplySelectedColor(argb));
@@ -132,7 +132,7 @@ public partial class ColorSettingsPage : UI.Templates.ConfigBasePage
             {
                 SaveToDb();
                 DataCache.Instance.Refresh(_db); // ты уже добавил GetColors() сюда
-                MessagingCenter.Send<object>(this, "SettingsChanged");
+                AppMessenger.Send<object>(this, "SettingsChanged");
             }
             else
             {

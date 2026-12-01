@@ -74,7 +74,7 @@ namespace PADMA.Pages
                 db.SetAppSettingActive("MUHURTAGHATI", _currentSettingCode);
                 DataCache.Instance.Refresh(db);
 
-                MessagingCenter.Send<object>(this, "SettingsChanged");
+                AppMessenger.Send<object>(this, "SettingsChanged");
             }
         }
     }

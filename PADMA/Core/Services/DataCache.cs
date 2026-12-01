@@ -1,3 +1,4 @@
+using PADMA.Core.Utilities;
 ﻿using PADMA.Core.Enums;
 using PADMA.Core.Models;
 using PADMA.Core.Services;
@@ -275,7 +276,7 @@ namespace PADMA.Core.Services
             ReloadLocations(db);
             await ProfileContextService.RebuildAsync();
 
-            MessagingCenter.Send<object>(this, "ProfileChanged");
+            AppMessenger.Send<object>(this, "ProfileChanged");
 
             // refresh note reminders for the newly active profile
             var reminder = ServiceLocator.Services.GetService<IUserNoteReminderService>();

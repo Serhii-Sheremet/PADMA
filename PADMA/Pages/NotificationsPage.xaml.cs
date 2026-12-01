@@ -81,7 +81,7 @@ namespace PADMA.Pages
                 if (reminder != null)
                     await reminder.RefreshAsync();
 
-                MessagingCenter.Send<object>(this, "NotificationSettingsChanged");
+                AppMessenger.Send<object>(this, "NotificationSettingsChanged");
             }
         }
     }

@@ -1,3 +1,4 @@
+using PADMA.Core.Utilities;
 ﻿using Plugin.LocalNotification;
 using System.Diagnostics;
 
@@ -20,8 +21,8 @@ public sealed class UserNoteReminderService : IUserNoteReminderService
         _db = db;
         _provider = provider;
 
-        MessagingCenter.Subscribe<object>(this, "ProfileChanged", _ => RequestRefresh());
-        MessagingCenter.Subscribe<object>(this, "UserEventsChanged", _ => RequestRefresh());
+        AppMessenger.Subscribe<object>(this, "ProfileChanged", _ => RequestRefresh());
+        AppMessenger.Subscribe<object>(this, "UserEventsChanged", _ => RequestRefresh());
 
         DataCache.Instance.ProfileContextUpdated += RequestRefresh;
     }

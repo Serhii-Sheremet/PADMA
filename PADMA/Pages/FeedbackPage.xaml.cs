@@ -37,8 +37,8 @@ public partial class FeedbackPage : ContentPage
     {
         base.OnAppearing();
 
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-        MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
         {
             ApplyLocalization();
         });
@@ -52,7 +52,7 @@ public partial class FeedbackPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
     }
 
     private void ApplyLocalization()

@@ -75,7 +75,7 @@ namespace PADMA.Pages
             if (_subscribed) return;
             _subscribed = true;
 
-            MessagingCenter.Subscribe<object>(this, "ProfileChanged", _ =>
+            AppMessenger.Subscribe<object>(this, "ProfileChanged", _ =>
             {
                 _pendingProfileChanged = true;
             });
@@ -87,8 +87,8 @@ namespace PADMA.Pages
             LoadProfiles();
             ClearSelection();
 
-            MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-            MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+            AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+            AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
             {
                 ApplyLocalization();
             });

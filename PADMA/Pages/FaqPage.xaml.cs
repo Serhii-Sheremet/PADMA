@@ -40,8 +40,8 @@ public partial class FaqPage : ContentPage
         base.OnAppearing();
 
         var lang = DataCache.Instance.CurrentLanguageCode;
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-        MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
         {
             lang = DataCache.Instance.CurrentLanguageCode;
             ApplyLocalization();
@@ -89,7 +89,7 @@ public partial class FaqPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
     }
 
     private async void OnCloseClicked(object sender, EventArgs e)

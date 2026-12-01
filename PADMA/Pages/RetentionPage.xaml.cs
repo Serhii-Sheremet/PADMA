@@ -81,7 +81,7 @@ namespace PADMA.Pages
                 if (retention != null)
                     await retention.ApplyAsync();
 
-                MessagingCenter.Send<object>(this, "RetentionPolicyChanged");
+                AppMessenger.Send<object>(this, "RetentionPolicyChanged");
             }
         }
     }

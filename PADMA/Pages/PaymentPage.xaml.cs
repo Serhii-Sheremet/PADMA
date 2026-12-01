@@ -39,8 +39,8 @@ public partial class PaymentPage : ContentPage
     {
         base.OnAppearing();
 
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
-        MessagingCenter.Subscribe<object>(this, "SettingsChanged", _ =>
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Subscribe<object>(this, "SettingsChanged", _ =>
         {
             ApplyLocalization();
         });
@@ -51,7 +51,7 @@ public partial class PaymentPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        MessagingCenter.Unsubscribe<object>(this, "SettingsChanged");
+        AppMessenger.Unsubscribe<object>(this, "SettingsChanged");
     }
 
     private async void OnCloseClicked(object sender, EventArgs e)
