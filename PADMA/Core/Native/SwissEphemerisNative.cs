@@ -50,15 +50,6 @@ internal static class SwissEphemerisNative
         [Out] double[] cusps,
         [Out] double[] ascmc);
 
-    [DllImport(NativeLibrary.LibName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern int swe_lun_eclipse_when_glob(
-        double tjd_start,          // JD(UT) — откуда искать
-        int ifl,                   // флаги, например SEFLG_SWIEPH
-        int ifltype,               // SE_ECL_ALLTYPES_LUNAR
-        [Out] double[] tret,       // массив длиной >= 10
-        int backward,              // 0 — вперёд, 1 — назад
-        StringBuilder serr);       // строка для ошибок
-
     // --- Eclipse (global when) ---
     [DllImport(NativeLibrary.LibName, CallingConvention = CallingConvention.Cdecl)]
     public static extern int swe_lun_eclipse_when(
