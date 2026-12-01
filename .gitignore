@@ -33,3 +33,6 @@ artifacts/
 # Backup files
 *~
 *.bak
+
+# Local secrets (license keys, service IDs)
+secrets.props

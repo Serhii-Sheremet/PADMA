@@ -2,6 +2,7 @@
 using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.LifecycleEvents;
 using PADMA.Core.Services;
+using PADMA.Core.Utilities;
 using PADMA.Pages;
 using PADMA.UI.Services;
 using Plugin.LocalNotification;
@@ -56,7 +57,9 @@ public static class MauiProgram
             #endif
         });
 
-        SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1JHaF5cWWdCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdlWXxcdHRdQ2RcV0V+X0ZWYEo=");
+        var syncfusionKey = BuildSecrets.SyncfusionLicenseKey;
+        if (!string.IsNullOrWhiteSpace(syncfusionKey))
+            SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
 
         builder
             .UseMauiApp<App>()

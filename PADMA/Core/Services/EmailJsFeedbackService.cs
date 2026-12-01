@@ -1,4 +1,5 @@
 ﻿using PADMA.Core.Models;
+using PADMA.Core.Utilities;
 
 namespace PADMA.Core.Services
 {
@@ -10,13 +11,16 @@ namespace PADMA.Core.Services
         private readonly HttpClient _httpClient = new();
 
         // Switched to a Custom SMTP service — the previous Gmail OAuth grant kept expiring.
-        private const string ServiceId = "service_ob5xncn";
-        private const string TemplateId = "template_a49aqst";
+        private static readonly string ServiceId = BuildSecrets.EmailJsServiceId;
+        private static readonly string TemplateId = BuildSecrets.EmailJsTemplateId;
         private const string PublicKey = "jcWHLIKr_QOgybDKM";
         private const string Endpoint = "https://api.emailjs.com/api/v1.0/email/send";
 
         public async Task<bool> SendAsync(FeedbackMessage message)
         {
+            if (string.IsNullOrWhiteSpace(ServiceId) || string.IsNullOrWhiteSpace(TemplateId))
+                return false;
+
             try
             {
                 var payload = new

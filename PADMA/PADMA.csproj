@@ -172,4 +172,30 @@
     <Folder Include="UI\Charts\" />
   </ItemGroup>
 
+  <!-- Secrets (license keys, service IDs) are kept out of source control.
+       Copy secrets.props.example to secrets.props and fill in the values,
+       or provide them via environment variables (e.g. in CI). -->
+  <Import Project="secrets.props" Condition="Exists('secrets.props')" />
+
+  <PropertyGroup>
+    <SyncfusionLicenseKey Condition="'$(SyncfusionLicenseKey)' == ''">$(SYNCFUSION_LICENSE_KEY)</SyncfusionLicenseKey>
+    <EmailJsServiceId Condition="'$(EmailJsServiceId)' == ''">$(EMAILJS_SERVICE_ID)</EmailJsServiceId>
+    <EmailJsTemplateId Condition="'$(EmailJsTemplateId)' == ''">$(EMAILJS_TEMPLATE_ID)</EmailJsTemplateId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SyncfusionLicenseKey</_Parameter1>
+      <_Parameter2>$(SyncfusionLicenseKey)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>EmailJsServiceId</_Parameter1>
+      <_Parameter2>$(EmailJsServiceId)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>EmailJsTemplateId</_Parameter1>
+      <_Parameter2>$(EmailJsTemplateId)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>

@@ -30,6 +30,17 @@ It provides detailed analysis of planetary transits, nakshatras, yogas, and othe
 - Swiss Ephemeris
 - Syncfusion UI components
 
+## 🔑 Build Secrets
+
+License keys and service IDs are not stored in the repository.
+Before building, copy `PADMA/secrets.props.example` to `PADMA/secrets.props` and fill in your own values
+(or set the environment variables `SYNCFUSION_LICENSE_KEY`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`).
+
+- Without a Syncfusion key the app still builds, but Syncfusion controls show a trial-license banner.
+- Without EmailJS values the in-app feedback form cannot send messages.
+
+`secrets.props` is ignored by git and must never be committed.
+
 ## ⚠️ Disclaimer
 
 This application is intended for informational and personal use only.  
