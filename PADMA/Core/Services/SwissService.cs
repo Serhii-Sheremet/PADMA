@@ -28,7 +28,7 @@ namespace PADMA.Core.Services
                         if (!Directory.Exists(path))
                             throw new DirectoryNotFoundException($"Ephemeris folder not found: {path}");
                         SwissEphemerisNative.swe_set_ephe_path(path);
-            #elif ANDROID
+            #elif ANDROID || IOS
                 try
                 {
                     string targetDir = Path.Combine(FileSystem.AppDataDirectory, "ephe");
@@ -63,7 +63,7 @@ namespace PADMA.Core.Services
                 {
                     // log + rethrow as a more descriptive exception
                     System.Diagnostics.Debug.WriteLine("[EPHE][ERROR] " + ex);
-                    throw new InvalidOperationException("Failed to initialize ephemeris on Android. " +
+                    throw new InvalidOperationException("Failed to initialize ephemeris. " +
                         "Make sure Resources/Raw/ephe.zip exists and has Build Action = MauiAsset.", ex);
                 }
             #else

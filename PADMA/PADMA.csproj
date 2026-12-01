@@ -88,6 +88,18 @@
     <AndroidNativeLibrary Include="Platforms\Android\libs\**\*.so" />
   </ItemGroup>
 
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <!-- iOS ephemeris archive (extracted on first run, same as Android) -->
+    <MauiAsset Include="Resources\Raw\ephe.zip" LogicalName="ephe.zip" />
+
+    <!-- iOS static Swiss Ephemeris library (built by native/swisseph/build_swe_ios.sh) -->
+    <NativeReference Include="Platforms\iOS\libswe.xcframework">
+      <Kind>Static</Kind>
+      <SmartLink>False</SmartLink>
+      <ForceLoad>True</ForceLoad>
+    </NativeReference>
+  </ItemGroup>
+
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
     <!-- Windows native Swiss Ephemeris DLL -->
     <Content Include="Platforms\Windows\swedll64.dll">
