@@ -92,7 +92,9 @@
         <ShellContent ContentTemplate="{DataTemplate pages:FaqPage}" />
     </FlyoutItem>
 
+    <!-- iOS apps must not terminate themselves, so Exit is hidden on iOS -->
     <MenuItem Text="{Binding FlyoutExitTitle}"
+              Shell.FlyoutItemIsVisible="{OnPlatform iOS=False, Default=True}"
               Clicked="OnExitMenuItemClicked" />
 
     <ShellContent Route="dayOverview" ContentTemplate="{DataTemplate pages:DayOverviewPage}" />
