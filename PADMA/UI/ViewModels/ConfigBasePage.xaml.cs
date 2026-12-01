@@ -80,5 +80,20 @@ namespace PADMA.UI.Templates
             return await DisplayAlert(titleText, messageText, yesText, noText);
         }
 
+        /// <summary>
+        /// Config pages ask "Save changes?" from OnDisappearing / OnNavigatingFrom, when the page is
+        /// already detached from its window. Since .NET MAUI 10 alerts from a page without a window are
+        /// silently dropped (the awaited task never completes), so the alert is shown via the window's
+        /// root page (Shell) in that case.
+        /// </summary>
+        protected new Task<bool> DisplayAlert(string title, string message, string accept, string cancel)
+        {
+            var host = Window != null
+                ? this
+                : Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+
+            return host.DisplayAlertAsync(title, message, accept, cancel);
+        }
+
     }
 }
