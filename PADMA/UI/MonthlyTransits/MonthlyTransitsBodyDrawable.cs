@@ -358,9 +358,6 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
 
         var pad = 2f;
         var drawW = Math.Max(1f, w - pad * 2);
-        var oneLineH = fontSize + 2f;
-        var textY = y + (h - oneLineH) / 2f;
-
         canvas.SaveState();
         canvas.ClipRectangle(x, y, w, h);
 
@@ -383,12 +380,13 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
             if (cx + cw > xLimit)
                 break;
 
+            // Full lane height: iOS drops a line that does not fit the rect height.
             canvas.DrawString(
                 s,
                 cx,
-                textY,
+                y,
                 cw + 1f,
-                oneLineH,
+                h,
                 HorizontalAlignment.Left,
                 VerticalAlignment.Center,
                 TextFlow.ClipBounds);

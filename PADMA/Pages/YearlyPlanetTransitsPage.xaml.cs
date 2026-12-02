@@ -20,6 +20,10 @@ public partial class YearlyPlanetTransitsPage : ContentPage
     private readonly YearlyTransitsBodyDrawable _bodyDrawable = new();
     private readonly YearlyPlanetTransitsDataService _dataService = new();
 
+    // Swiss Ephemeris is not thread-safe on Apple platforms, so year calculations must never overlap
+    // (closing the year popup also raises OnAppearing, which requests a load as well).
+    private readonly SemaphoreSlim _yearLoadLock = new(1, 1);
+
     private YearlyPlanetTransitsData? _transitData;
     private int? _loadedDataYear;
 
@@ -145,7 +149,7 @@ public partial class YearlyPlanetTransitsPage : ContentPage
             var lang = DataCache.Instance.CurrentLanguageCode;
 
             await RunBusyAsync(
-                Localization.GetLocalizedText("Please wait…", lang),
+                Localization.GetLocalizedText("Calculating transits", lang),
                 () => LoadYearDataAsync());
         }
 
@@ -245,13 +249,14 @@ public partial class YearlyPlanetTransitsPage : ContentPage
 
             await RunBusyAsync(
                 Localization.GetLocalizedText(
-                    "Please wait…",
+                    "Calculating transits",
                     DataCache.Instance.CurrentLanguageCode),
                 async () =>
                 {
                     Vm.SetYear(year);
 
                     await Task.Yield();
+                    await LoadYearDataAsync();
                     await ResetScrollPositionsAsync();
                 });
         }
@@ -279,7 +284,7 @@ public partial class YearlyPlanetTransitsPage : ContentPage
 
         var lang = DataCache.Instance.CurrentLanguageCode;
         await RunBusyAsync(
-            Localization.GetLocalizedText("Please wait…", lang),
+            Localization.GetLocalizedText("Calculating transits", lang),
             async () =>
             {
                 Vm.SetYear(newYear);
@@ -421,23 +426,32 @@ public partial class YearlyPlanetTransitsPage : ContentPage
             return;
         }
 
-        var requestedYear = Vm.Year;
-
-        if (_transitData != null && _loadedDataYear == requestedYear)
+        await _yearLoadLock.WaitAsync();
+        try
         {
+            var requestedYear = Vm.Year;
+
+            if (_transitData != null && _loadedDataYear == requestedYear)
+            {
+                RebuildTimeline();
+                return;
+            }
+
+            // Off the UI thread: on iOS a synchronous calculation blocks rendering, so the busy overlay never appears.
+            var data = await Task.Run(() => _dataService.BuildAsync(requestedYear));
+
+            // A year may have changed while the calculation was running.
+            if (Vm == null || Vm.Year != requestedYear)
+                return;
+
+            _transitData = data;
+            _loadedDataYear = requestedYear;
             RebuildTimeline();
-            return;
         }
-
-        var data = await _dataService.BuildAsync(requestedYear);
-
-        // A year may have changed while the calculation was running.
-        if (Vm == null || Vm.Year != requestedYear)
-            return;
-
-        _transitData = data;
-        _loadedDataYear = requestedYear;
-        RebuildTimeline();
+        finally
+        {
+            _yearLoadLock.Release();
+        }
     }
 
     private async Task ResetScrollPositionsAsync()
