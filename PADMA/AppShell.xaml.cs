@@ -1,6 +1,7 @@
 ﻿using PADMA.Core.Services;
 using PADMA.Core.Utilities;
 using PADMA.Pages;
+using PADMA.UI;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -215,6 +216,54 @@ public partial class AppShell : Shell, INotifyPropertyChanged
         backingStore = value;
         OnPropertyChanged(name);
         return true;
+    }
+
+    private bool _isRedirectingToCalendar;
+
+    protected override void OnNavigating(ShellNavigatingEventArgs args)
+    {
+        // Switching to the calendar from the flyout rebuilds its month grid on the UI thread (~2 s on iOS)
+        // while the flyout stays open and frozen. Close the flyout first and show the current page's
+        // busy overlay, then navigate. Pages that navigate programmatically already run under their own overlay
+        // (IsBusy == true), so those navigations are left untouched.
+#if IOS
+        if (!_isRedirectingToCalendar &&
+            args.CanCancel &&
+            args.Source == ShellNavigationSource.ShellItemChanged &&
+            args.Target?.Location.OriginalString.TrimStart('/').StartsWith("main", StringComparison.Ordinal) == true &&
+            CurrentPage is IBusyOverlayHost { IsBusy: false } host)
+        {
+            args.Cancel();
+            FlyoutIsPresented = false;
+            Dispatcher.Dispatch(async () => await NavigateToCalendarWithOverlayAsync(host));
+            return;
+        }
+#endif
+
+        base.OnNavigating(args);
+    }
+
+    private async Task NavigateToCalendarWithOverlayAsync(IBusyOverlayHost host)
+    {
+        _isRedirectingToCalendar = true;
+        try
+        {
+            var lang = DataCache.Instance.CurrentLanguageCode;
+            await host.RunBusyAsync(Localization.GetLocalizedText("Please wait…", lang), async () =>
+            {
+                // let the flyout finish closing and the overlay render before the UI thread gets busy
+                await Task.Delay(250);
+                await GoToAsync("//main", false);
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[PADMA] Navigation to calendar failed: {ex}");
+        }
+        finally
+        {
+            _isRedirectingToCalendar = false;
+        }
     }
 
     private async void OnSettingsClicked(object sender, EventArgs e)

@@ -3,7 +3,7 @@ using PADMA.Core.Utilities;
 
 namespace PADMA.Pages;
 
-public partial class FaqPage : ContentPage
+public partial class FaqPage : ContentPage, PADMA.UI.IBusyOverlayHost
 {
     private bool _isBusy;
     public bool IsBusy
@@ -116,7 +116,7 @@ public partial class FaqPage : ContentPage
         });
     }
 
-    private async Task RunBusyAsync(string text, Func<Task> action)
+    public async Task RunBusyAsync(string text, Func<Task> action)
     {
         BusyText = text;
         IsBusy = true;

@@ -7,7 +7,7 @@ using PADMA.Core.Analysis;
 
 namespace PADMA.Pages
 {
-    public partial class ProfilesPage : ContentPage
+    public partial class ProfilesPage : ContentPage, PADMA.UI.IBusyOverlayHost
     {
         private readonly DatabaseService _database;
         private ProfileViewItem? _selectedProfile;
@@ -39,7 +39,7 @@ namespace PADMA.Pages
             }
         }
 
-        private async Task RunBusyAsync(string text, Func<Task> action)
+        public async Task RunBusyAsync(string text, Func<Task> action)
         {
             BusyText = text;
             IsBusy = true;

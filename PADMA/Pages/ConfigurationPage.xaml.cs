@@ -5,7 +5,7 @@ using Plugin.LocalNotification;
 
 namespace PADMA.Pages
 {
-    public partial class ConfigurationPage : ContentPage
+    public partial class ConfigurationPage : ContentPage, PADMA.UI.IBusyOverlayHost
     {
         private bool _hasConfigChanges = false;
 
@@ -33,7 +33,7 @@ namespace PADMA.Pages
             }
         }
 
-        private async Task RunBusyAsync(string text, Func<Task> action)
+        public async Task RunBusyAsync(string text, Func<Task> action)
         {
             BusyText = text;
             IsBusy = true;

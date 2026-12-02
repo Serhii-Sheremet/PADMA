@@ -12,7 +12,7 @@ using System.Globalization;
 
 namespace PADMA.Pages;
 
-public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable
+public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable, PADMA.UI.IBusyOverlayHost
 {
     private MonthlyPlanetTransitsViewModel Vm => BindingContext as MonthlyPlanetTransitsViewModel;
     private bool _needsRefreshAfterConfig;
@@ -367,7 +367,7 @@ public partial class MonthlyPlanetTransitsPage : ContentPage, IQueryAttributable
         }
     }
 
-    private async Task RunBusyAsync(string text, Func<Task> action)
+    public async Task RunBusyAsync(string text, Func<Task> action)
     {
         BusyText = text;
         IsBusy = true;

@@ -11,7 +11,7 @@ using System.ComponentModel;
 
 namespace PADMA.Pages;
 
-public partial class YearlyPlanetTransitsPage : ContentPage
+public partial class YearlyPlanetTransitsPage : ContentPage, PADMA.UI.IBusyOverlayHost
 {
     private YearlyPlanetTransitsViewModel Vm => BindingContext as YearlyPlanetTransitsViewModel;
 
@@ -192,7 +192,7 @@ public partial class YearlyPlanetTransitsPage : ContentPage
         }
     }
 
-    private async Task RunBusyAsync(string text, Func<Task> action)
+    public async Task RunBusyAsync(string text, Func<Task> action)
     {
         BusyText = text;
         IsBusy = true;
