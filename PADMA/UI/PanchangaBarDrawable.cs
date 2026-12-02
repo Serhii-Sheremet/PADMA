@@ -75,10 +75,6 @@ namespace PADMA.UI
                         var font = GFont.Default;
                         var fontSize = Math.Max(10f, height * 0.55f);
 
-                        // центрируем по высоте одной строки (примерно)
-                        var oneLineH = fontSize + 2f;
-                        var y = (height - oneLineH) / 2f;
-
                         canvas.SaveState();
                         canvas.ClipRectangle(x1, 0, w, height);
 
@@ -104,10 +100,11 @@ namespace PADMA.UI
                                 break;
 
                             // рисуем символ в маленьком прямоугольнике
+                            // Full bar height: iOS drops a line that does not fit the rect height.
                             canvas.DrawString(
                                 s,
-                                x, y,
-                                cw + 1f, oneLineH,
+                                x, 0,
+                                cw + 1f, height,
                                 HorizontalAlignment.Left,
                                 VerticalAlignment.Center,
                                 TextFlow.ClipBounds);

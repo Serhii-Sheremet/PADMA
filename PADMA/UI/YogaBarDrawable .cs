@@ -89,11 +89,6 @@ public sealed class YogaBarDrawable : IDrawable
         
         canvas.Font = font;
         canvas.FontSize = fontSize; 
-        var oneLineH = fontSize + 2f;
-
-        // center vertically
-        var yy = y + (h - oneLineH) / 2f;
-
         var pad = 1f;
         float xx = x + pad;
         float xLimit = x + w - pad;
@@ -116,10 +111,11 @@ public sealed class YogaBarDrawable : IDrawable
             if (xx + cw > xLimit)
                 break;
 
+            // Full bar height: iOS drops a line that does not fit the rect height.
             canvas.DrawString(
                 s,
-                xx, yy,
-                cw + 1f, oneLineH,
+                xx, y,
+                cw + 1f, h,
                 HorizontalAlignment.Left,
                 VerticalAlignment.Center,
                 TextFlow.ClipBounds);

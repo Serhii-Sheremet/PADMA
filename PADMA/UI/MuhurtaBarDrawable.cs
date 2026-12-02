@@ -105,21 +105,24 @@ public sealed class MuhurtaBarDrawable : IDrawable
         for (int i = 0; i < s.Length; i++)
         {
             var ch = s[i].ToString();
-            var sz = canvas.GetStringSize(ch, font, fontSize);
+            var cw = canvas.GetStringSize(ch, font, fontSize).Width;
+
+            // iOS measures a single space as zero width
+            if (cw <= 0.01f) cw = fontSize * 0.3f;
 
             // небольшой safety-pad (как в Panchanga)
-            if (cx + sz.Width > x + w - 1f)
+            if (cx + cw > x + w - 1f)
                 break;
 
             canvas.DrawString(
                 ch,
                 cx, baselineY,
-                sz.Width, oneLineH,
+                cw, oneLineH,
                 HorizontalAlignment.Left,
                 VerticalAlignment.Top,
                 TextFlow.ClipBounds);
 
-            cx += sz.Width;
+            cx += cw;
         }
 
         canvas.RestoreState();
