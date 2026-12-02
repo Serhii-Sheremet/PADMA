@@ -117,7 +117,7 @@ namespace PADMA.Core.Services
         public static DateTime ConvertUtcToLocalSmart(DateTime utc, double lat, double lon)
         {
             string tzId = GetDotNetTimeZoneId(lat, lon);
-            var tzInfo = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+            var tzInfo = TZConvert.GetTimeZoneInfo(tzId);
 
             // базовый сдвиг
             DateTime local = utc + tzInfo.BaseUtcOffset;

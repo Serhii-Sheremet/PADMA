@@ -65,7 +65,7 @@ public sealed class ProfileContextService : IProfileContextService
                 double.TryParse(livingLoc.Longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out livingLon))
             {
                 LivingTzId = TimeZoneService.GetDotNetTimeZoneId(livingLat, livingLon);
-                LivingTzInfo = TimeZoneInfo.FindSystemTimeZoneById(LivingTzId);
+                LivingTzInfo = TimeZoneConverter.TZConvert.GetTimeZoneInfo(LivingTzId);
             }
 
             if (bdPlanetData.Count > 0)
