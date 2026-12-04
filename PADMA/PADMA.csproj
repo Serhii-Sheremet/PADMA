@@ -76,6 +76,26 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />    
   </ItemGroup>
   
+  <!-- sqlite-net-pcl 1.9.172 pulls SQLitePCLRaw 2.1.2 (native SQLite < 3.50.2, GHSA-2m69-gcr7-jv3q).
+       Pin the 2.1.x line to its latest patch (bundles SQLite 3.54.0; Android arm64/x86_64 .so are
+       16 KB-aligned, replacing the hand-built libe_sqlite3.so from e1c0dff).
+       iOS uses the system SQLite (provider.sqlite3), so it gets no e_sqlite3 native package. -->
+  <ItemGroup>
+    <PackageReference Include="SQLitePCLRaw.core" Version="2.1.14" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.14" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios'">
+    <PackageReference Include="SQLitePCLRaw.provider.e_sqlite3" Version="2.1.14" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios'">
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+  </ItemGroup>
+  
   <ItemGroup>
 	<!-- Shared assets -->
 	<MauiAsset Include="Resources\Raw\PADMADB.db3" LogicalName="PADMADB.db3" />
@@ -87,7 +107,7 @@
     <!-- Android-only ephemeris archive -->
     <MauiAsset Include="Resources\Raw\ephe.zip" LogicalName="ephe.zip" />
   
-    <!-- Android native Swiss Ephemeris & sqlite libraries -->
+    <!-- Android native Swiss Ephemeris library (SQLite comes from SQLitePCLRaw.lib.e_sqlite3.android) -->
     <AndroidNativeLibrary Include="Platforms\Android\libs\**\*.so" />
   </ItemGroup>
 
