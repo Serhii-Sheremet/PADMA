@@ -574,7 +574,7 @@ namespace PADMA.UI.ViewModels
                     var dayStartUtc = TimeZoneInfo.ConvertTimeToUtc(dayStartLocal, tzInfo);
                     var dayEndUtc = TimeZoneInfo.ConvertTimeToUtc(dayEndLocal, tzInfo);
 
-                    // Collect planet markers (6 planets, no Moon, Rahu & Ketu)
+                    // Collect planet markers (6 planets + Rahu/Ketu sign change only; no Moon)
                     var markers = new List<string>(8);
 
                     string? m;
@@ -595,6 +595,12 @@ namespace PADMA.UI.ViewModels
                     if (!string.IsNullOrEmpty(m)) markers.Add(m);
 
                     m = BuildMarkerTextForDay(EPlanet.SATURN, saturnSlices, dayStartUtc, dayEndUtc);
+                    if (!string.IsNullOrEmpty(m)) markers.Add(m);
+
+                    m = BuildMarkerTextForDay(EPlanet.RAHU, rahuSlices, dayStartUtc, dayEndUtc);
+                    if (!string.IsNullOrEmpty(m)) markers.Add(m);
+
+                    m = BuildMarkerTextForDay(EPlanet.KETU, ketuSlices, dayStartUtc, dayEndUtc);
                     if (!string.IsNullOrEmpty(m)) markers.Add(m);
 
                     // Final planet markers string
@@ -861,6 +867,19 @@ namespace PADMA.UI.ViewModels
 
             // Also: if there are no slices starting inside the day, endStateSlice should reflect the state during the day.
             // baseSlice is enough in that case.
+
+            // Rahu/Ketu: only the sign change is shown (Ra→/Ke→, ~every 18 months, always on the same day).
+            // Their retrograde/direct flips are frequent and exaltation isn't used for nodes → never .R / ↑ / ↓.
+            if (planet == EPlanet.RAHU || planet == EPlanet.KETU)
+            {
+                if (!zodiacChanged)
+                    return null;
+
+                var nodeLang = DataCache.Instance.CurrentLanguageCode;
+                string nodeName = DataCache.Instance.PlanetDescList
+                    .FirstOrDefault(p => p.LanguageCode == nodeLang && p.PlanetId == (int)planet)?.Name ?? string.Empty;
+                return (nodeName.Length >= 2 ? nodeName.Substring(0, 2) : nodeName) + "→";
+            }
 
             // Decide marker kind by strict rules
             string eventSymbol = "";

@@ -332,8 +332,9 @@ These are displayed **next to the planet marker**:
 
 ### Exclusion (calendar)
 - Moon is **excluded** from markers on MainPage (too fast).
-- Rahu and Ketu are **excluded** rom markers on MainPage as well.
-- Moon, Rahu and Ketu details are available on **DayOverviewPage** and **DayPage**.
+- Rahu and Ketu are shown on MainPage **only for zodiac ingress** (`Ra→`, `Ke→`) — see
+  "Special Rule: Rahu & Ketu" below. Their frequent retrograde/direct flips are not marked.
+- Full Moon, Rahu and Ketu details are available on **DayOverviewPage** and **DayPage**.
 
 ## Acceptable & Non-Acceptable markers
 Acceptable markers are final calendar tokens per planet per day (after applying precedence rules)
@@ -382,6 +383,12 @@ For **Rahu and Ketu**:
 
 This applies to:
 - DayOverviewPage transit blocks
+- MainPage calendar markers — a node marker appears **only on the day of a sign change**
+  (about every 18 months). Rahu and Ketu always change sign on the same day, so both
+  appear together: `Ra→ Ke→`. They are placed after the six planets' markers.
+
+Why: the nodes' apparent motion (especially TRUE node) flips between retrograde and direct
+very often, so `.R` would be noise; exaltation/debilitation is not used for the nodes.
 
 Internally, calculations may use TRUE/MEAN nodes, but UI always displays
 Rahu/Ketu as a single entity.
@@ -488,7 +495,7 @@ TRUE/MEAN node choice is resolved during computation;
 ✔ DayOverview planetary transit block implemented
 ✔ Localization complete
 ✔ Timezone handling corrected
-✔ Rahu/Ketu exceptions enforced
+✔ Rahu/Ketu exceptions enforced (incl. `Ra→`/`Ke→` ingress markers on MainPage)
 ✔ Color logic validated
 
 ## Notes / Future Extensions
