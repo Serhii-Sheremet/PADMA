@@ -8,9 +8,9 @@ It provides detailed analysis of planetary transits, nakshatras, yogas, and othe
 
 **Calendar & day analysis**
 - Monthly calendar with color-coded Panchanga segments for every day
-- Planet markers on the calendar: sign changes (including Rahu/Ketu), retrograde motion, exaltation/debilitation, eclipses
+- Planet markers on the calendar: sign changes, retrograde motion, exaltation/debilitation, eclipses
 - Day overview with swipe navigation between days
-- Detailed day timeline: Panchanga, 30 Muhurtas, special Yogas, eclipses and planetary positions with time-exact segments
+- Detailed day timeline: Lagna, Panchanga, 30 Muhurtas, special Yogas, eclipses and planetary positions with time-exact segments
 - Lagna and Moon-based analysis relative to the natal chart
 
 **Transits**
