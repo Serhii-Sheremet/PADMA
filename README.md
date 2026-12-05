@@ -19,14 +19,18 @@ It provides detailed analysis of planetary transits, nakshatras, yogas, and othe
 
 ## 📱 Platforms
 
-- Android (primary)
-- Windows (for development and testing)
-- iOS (in progress)
-- MacOS (coming soon)
+| Platform | Status |
+|---|---|
+| Android 7.0+ | ✅ Released — [Google Play](https://play.google.com/store/apps/details?id=com.ssheremet.padma) |
+| iOS | ✅ Works — not yet published on the App Store |
+| Windows | ✅ Works — mobile-oriented UI |
+| macOS (Mac Catalyst) | ✅ Works — mobile-oriented UI |
+
+A separate desktop application for Windows and macOS, with a native desktop UI built on the same calculation engine, is being developed in parallel. For more details, please contact the [author](https://github.com/Serhii-Sheremet).
 
 ## ⚙️ Technology
 
-- .NET MAUI
+- .NET 10 / .NET MAUI
 - Swiss Ephemeris
 - Syncfusion UI components
 
@@ -36,8 +40,8 @@ License keys and service IDs are not stored in the repository.
 Before building, copy `PADMA/secrets.props.example` to `PADMA/secrets.props` and fill in your own values
 (or set the environment variables `SYNCFUSION_LICENSE_KEY`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`).
 
-- Without a Syncfusion key the app still builds, but Syncfusion controls show a trial-license banner.
-- Without EmailJS values the in-app feedback form cannot send messages.
+- Release builds fail if any of these values is missing.
+- Debug builds work without them, but Syncfusion controls show a license warning and the in-app feedback form cannot send messages.
 
 `secrets.props` is ignored by git and must never be committed.
 
