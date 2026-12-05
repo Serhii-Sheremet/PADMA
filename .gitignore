@@ -36,3 +36,6 @@ artifacts/
 
 # Local secrets (license keys, service IDs)
 secrets.props
+
+# Local editor settings
+.vscode/
