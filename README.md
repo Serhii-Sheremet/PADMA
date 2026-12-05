@@ -6,16 +6,32 @@ It provides detailed analysis of planetary transits, nakshatras, yogas, and othe
 
 ## ✨ Features
 
-- Daily and Monthly transits overview
-- Detailed time segments
-- Lagna and Moon-based analysis
-- Natal and Transit Charts
-- Visual calendar with color-coded segments
-- User events and reminders
-- Customizable calculation settings
-- Customizable color settings
-- Profiles system
-- Multi-language support
+**Calendar & day analysis**
+- Monthly calendar with color-coded Panchanga segments for every day
+- Planet markers on the calendar: sign changes (including Rahu/Ketu), retrograde motion, exaltation/debilitation, eclipses
+- Day overview with swipe navigation between days
+- Detailed day timeline: Panchanga, 30 Muhurtas, special Yogas, eclipses and planetary positions with time-exact segments
+- Lagna and Moon-based analysis relative to the natal chart
+
+**Transits**
+- Monthly planet transits overview
+- Yearly planet transits overview with drill-down to month and day
+- Natal and transit charts (North Indian style), current or relative to the natal chart
+- Birth time rectification preview
+
+**Personal diary**
+- Profiles with birth and living locations and automatic time zone detection
+- Personal notes and events on the day timeline, with optional reminders
+- Retention policy to automatically clean up old completed events
+
+**Customization**
+- Calculation settings: mean/true nodes, Hora and Muhurta/Ghati schemes, Mrityu Bhaga methods, sunrise definition, first day of the week
+- Customizable colors
+- Languages: English, Ukrainian, Polish, Russian
+
+**Privacy**
+- All calculations and personal data stay on the device: no account, no cloud sync, no ads or analytics
+- In-app feedback form
 
 ## 📱 Platforms
 
