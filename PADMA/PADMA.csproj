@@ -44,14 +44,6 @@
     <AndroidLinkTool>r8</AndroidLinkTool>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(TargetFramework)'=='net10.0-android' AND '$(Configuration)'=='Debug'">
-    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(TargetFramework)'=='net10.0-android' AND '$(Configuration)'=='Release'">
-    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
-  </PropertyGroup>
-
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.png" Color="#FFFFFF" />
     <MauiSplashScreen Include="Resources\Splash\splash.png" Color="#CA3D80" BaseSize="500,500" />
