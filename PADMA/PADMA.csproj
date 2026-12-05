@@ -218,6 +218,13 @@
     <EmailJsTemplateId Condition="'$(EmailJsTemplateId)' == ''">$(EMAILJS_TEMPLATE_ID)</EmailJsTemplateId>
   </PropertyGroup>
 
+  <!-- A Release build without secrets would ship with the Syncfusion trial banner and a non-working
+       feedback form, so fail it instead. Debug builds are allowed without secrets. -->
+  <Target Name="PadmaCheckBuildSecrets" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(SyncfusionLicenseKey)' == '' Or '$(EmailJsServiceId)' == '' Or '$(EmailJsTemplateId)' == ''"
+           Text="Release build requires SyncfusionLicenseKey, EmailJsServiceId and EmailJsTemplateId. Copy PADMA/secrets.props.example to PADMA/secrets.props and fill in the values (or set SYNCFUSION_LICENSE_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID)." />
+  </Target>
+
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>SyncfusionLicenseKey</_Parameter1>

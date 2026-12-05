@@ -1,5 +1,5 @@
-using PADMA.Core.Utilities;
-﻿using Plugin.LocalNotification;
+﻿using PADMA.Core.Utilities;
+using Plugin.LocalNotification;
 using System.Diagnostics;
 
 namespace PADMA.Core.Services;
