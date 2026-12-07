@@ -25,11 +25,19 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
         canvas.FillRectangle(0, 0, width, height);
 
         DrawLaneBackgrounds(canvas, layout, width, topBandHeight, laneHeight, planetGroupHeight);
-        DrawSegments(canvas, layout);
+
+        // Light lane grid under the fills (same as the monthly grid): it only shows where a lane
+        // has no segment. Drawn on top, it painted grey over the black segment borders.
+        DrawGridLines(canvas, layout, width, topBandHeight, laneHeight, planetGroupHeight);
+
         DrawMasaShunyaBand(canvas, layout);
 
-        // Month and lane lines are intentionally above fills, so they remain readable.
-        DrawGridLines(canvas, layout, width, height, topBandHeight, laneHeight, planetGroupHeight);
+        // Fills, then month boundaries, then black segment borders, then text.
+        if (layout.Data != null)
+            DrawSegments(canvas, layout);
+        else
+            DrawMonthLines(canvas, layout);
+
         DrawSelection(canvas, layout, height);
     }
 
@@ -62,24 +70,10 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
         ICanvas canvas,
         YearlyTransitsLayout layout,
         float width,
-        float height,
         float topBandHeight,
         float laneHeight,
         float planetGroupHeight)
     {
-        for (int month = 1; month <= 12; month++)
-        {
-            var x = (float)layout.GetMonthStartX(month);
-
-            canvas.StrokeColor = Color.FromArgb("#B8B8B8");
-            canvas.StrokeSize = 1.5f;
-            canvas.DrawLine(x, 0.5f, x, height);
-        }
-
-        canvas.StrokeColor = Color.FromArgb("#B8B8B8");
-        canvas.StrokeSize = 1.5f;
-        canvas.DrawLine(width - 0.5f, 0.5f, width - 0.5f, height);
-
         canvas.StrokeColor = Color.FromArgb("#D0D0D0");
         canvas.StrokeSize = 1;
         canvas.DrawLine(0, 0.5f, width, 0.5f);
@@ -101,6 +95,22 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
                 canvas.DrawLine(0, y, width, y);
             }
         }
+    }
+
+    // Month boundaries: drawn after all fills (so they stay visible across colored lanes) but
+    // before the black segment borders (so they never paint grey over them).
+    private static void DrawMonthLines(ICanvas canvas, YearlyTransitsLayout layout)
+    {
+        var width = (float)layout.ContentWidth;
+        var height = (float)layout.ContentHeight;
+        var lines = CrispLines.ForDisplay(1.5f);
+
+        canvas.FillColor = Color.FromArgb("#B8B8B8");
+
+        for (int month = 1; month <= 12; month++)
+            lines.VLine(canvas, (float)layout.GetMonthStartX(month), 0, height, 0, width);
+
+        lines.VLine(canvas, width, 0, height, 0, width);
     }
 
     private static void DrawMasaShunyaBand(ICanvas canvas, YearlyTransitsLayout layout)
@@ -229,6 +239,9 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
                 canvas.FillRectangle(x, y, Math.Max(1f, x2 - x), h);
             }
         }
+
+        // Month boundaries over the fills, under the black borders
+        DrawMonthLines(canvas, layout);
 
         // 2. Borders: crisp lines on top of every fill
         var lines = CrispLines.ForDisplay();
