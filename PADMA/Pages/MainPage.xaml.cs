@@ -22,6 +22,7 @@ namespace PADMA.Pages
         public MainPage()
         {
             InitializeComponent();
+            SetUpSystemBarPadding();
 
             if (BindingContext is not CalendarViewModel)
                 BindingContext = new CalendarViewModel();
@@ -65,6 +66,8 @@ namespace PADMA.Pages
         protected override async void OnAppearing()
         {
             base.OnAppearing();
+
+            ApplySystemBarPadding();
 
             if (!_notificationsPermissionChecked)
             {
@@ -138,8 +141,59 @@ namespace PADMA.Pages
             }
         }
 
+        // WHY OUR OWN SYSTEM BAR PADDING (Android, 2026-12-07):
+        // With MAUI 10 the page is laid out edge-to-edge (under the navigation bar) and the root
+        // Grid's safe-area padding only arrives ~0.5 s later, after the first, expensive layout of
+        // all month cells. The cell height is derived from the CollectionView height, so the whole
+        // calendar was first drawn too tall (last row under the nav bar) and then visibly shrank by
+        // the nav bar height every time the calendar was shown, laying out every cell twice.
+        // The window insets are already known when the page is shown, so the root Grid ignores
+        // MAUI's late safe area and gets the system bar padding up front instead.
+        private void SetUpSystemBarPadding()
+        {
+#if ANDROID
+            RootGrid.SafeAreaEdges = SafeAreaEdges.None;
+            ApplySystemBarPadding();
+#endif
+        }
+
+        private void ApplySystemBarPadding()
+        {
+#if ANDROID
+            var decorView = Platform.CurrentActivity?.Window?.DecorView;
+            if (decorView == null)
+                return;
+
+            var windowInsets = AndroidX.Core.View.ViewCompat.GetRootWindowInsets(decorView);
+            if (windowInsets == null)
+                return; // not attached yet (cold start): applied again from OnSizeAllocated
+
+            var bars = windowInsets.GetInsets(
+                AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars() |
+                AndroidX.Core.View.WindowInsetsCompat.Type.DisplayCutout());
+
+            var density = DeviceDisplay.Current.MainDisplayInfo.Density;
+            if (density <= 0)
+                density = 1;
+
+            // Top is covered by the Shell toolbar; only the sides and the bottom touch system bars.
+            var padding = new Thickness(
+                bars.Left / density,
+                0,
+                bars.Right / density,
+                bars.Bottom / density);
+
+            if (RootGrid.Padding != padding)
+                RootGrid.Padding = padding;
+#endif
+        }
+
         protected override void OnSizeAllocated(double width, double height)
         {
+            // Before base: insets may have changed (rotation) or only now be available (cold start),
+            // and the padding must be in place before the children (the month cells) are laid out.
+            ApplySystemBarPadding();
+
             base.OnSizeAllocated(width, height);
 
             if (BindingContext is CalendarViewModel vm && height > 0)

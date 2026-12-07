@@ -28,7 +28,7 @@
         </Grid>
     </Shell.TitleView>
 
-    <Grid Padding="0" RowSpacing="0" ColumnSpacing="0">
+    <Grid x:Name="RootGrid" Padding="0" RowSpacing="0" ColumnSpacing="0">
         
         <Grid.RowDefinitions>
             <!-- Row with active profile -->
