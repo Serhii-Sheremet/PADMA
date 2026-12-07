@@ -97,7 +97,7 @@
 
             <!-- Fixed date/time header -->
             <Grid Grid.Row="1"
-                  ColumnDefinitions="*,110"
+                  ColumnDefinitions="*,110,40"
                   ColumnSpacing="0"
                   HorizontalOptions="Fill"
                   Margin="0,0,0,2"
@@ -130,6 +130,17 @@
                                 Time="{Binding CurrentTransitLocalDateTime, Converter={StaticResource DateTimeToTimeSpanConverter}, Mode=OneWay}"
                                 PropertyChanged="OnTransitTimeChanged" />
                 </Border>
+
+                <!-- Back to the current moment -->
+                <ImageButton Grid.Column="2"
+                             Source="refresh_icon.png"
+                             BackgroundColor="Transparent"
+                             WidthRequest="26"
+                             HeightRequest="26"
+                             Padding="0"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center"
+                             Clicked="OnTransitNowClicked" />
             </Grid>
 
             <!-- Scrollable content -->

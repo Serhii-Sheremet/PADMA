@@ -818,6 +818,23 @@ namespace PADMA.Pages
             ShiftTransitTime(1);
         }
 
+        // Back to the current moment (same as "⟲" in the desktop app).
+        private void OnTransitNowClicked(object sender, EventArgs e)
+        {
+            var now = DateTime.Now;
+
+            _maximumTransitDateMessageShown = false;
+            _minimumTransitDateMessageShown = false;
+
+            // whole seconds, as shown by the time picker
+            CurrentTransitLocalDateTime = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second);
+
+            transitDatePicker.Date = CurrentTransitLocalDateTime.Date;
+            transitTimePicker.Time = CurrentTransitLocalDateTime.TimeOfDay;
+
+            ReloadActiveChartOnly();
+        }
+
         private void OnTransitDateSelected(object sender, DateChangedEventArgs e)
         {
             if (_isRebuildingTransitDatePicker)
