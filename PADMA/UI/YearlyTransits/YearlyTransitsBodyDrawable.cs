@@ -146,15 +146,16 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
             canvas.FillRectangle(x, innerY + innerH / 2f, w, innerH / 2f);
         }
 
+        // Masa borders (crisp, after all fills), then the Masa text on top.
+        var lines = CrispLines.ForDisplay();
         foreach (var segment in band.MasaSegments)
         {
             var x = (float)GetX(layout, segment.StartLocal);
             var x2 = (float)GetX(layout, segment.EndLocal);
             var w = Math.Max(1f, x2 - x);
 
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, innerY, w, innerH);
+            canvas.FillColor = Colors.Black;
+            lines.Outline(canvas, x, innerY, w, innerH, (float)layout.ContentWidth, h);
 
             DrawSegmentText(canvas, segment.Text, x, innerY, w, innerH);
         }
@@ -165,6 +166,9 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
         var data = layout.Data;
         if (data == null)
             return;
+
+        // (lane, top Y) for every lane of every planet shown
+        var lanes = new List<(MonthlyTransitLane Lane, float Y)>();
 
         foreach (var group in data.PlanetGroups)
         {
@@ -183,65 +187,81 @@ public sealed class YearlyTransitsBodyDrawable : IDrawable
                     planetIndex * layout.PlanetGroupHeight +
                     laneIndex * layout.LaneHeight);
 
-                DrawLaneSegments(canvas, layout, group.Lanes[laneIndex], y);
+                lanes.Add((group.Lanes[laneIndex], y));
             }
         }
-    }
 
-    private static void DrawLaneSegments(
-        ICanvas canvas,
-        YearlyTransitsLayout layout,
-        MonthlyTransitLane lane,
-        float y)
-    {
         var h = (float)layout.LaneHeight;
 
-        foreach (var segment in lane.Segments)
+        // Three passes across the WHOLE grid (same as the monthly grid). Drawing lane by lane let
+        // the next lane's fill cover half of the previous lane's bottom border.
+
+        // 1. Fills: base segments, then overlays over them
+        foreach (var (lane, y) in lanes)
         {
-            var x = (float)GetX(layout, segment.StartLocal);
-            var x2 = (float)GetX(layout, segment.EndLocal);
-            var w = Math.Max(1f, x2 - x);
-
-            if (segment.IsSplitColor)
+            foreach (var segment in lane.Segments)
             {
-                canvas.FillColor = segment.ColorTop ?? Colors.Transparent;
-                canvas.FillRectangle(x, y, w, h / 2f);
+                var x = (float)GetX(layout, segment.StartLocal);
+                var x2 = (float)GetX(layout, segment.EndLocal);
+                var w = Math.Max(1f, x2 - x);
 
-                canvas.FillColor = segment.ColorBottom ?? Colors.Transparent;
-                canvas.FillRectangle(x, y + h / 2f, w, h / 2f);
+                if (segment.IsSplitColor)
+                {
+                    canvas.FillColor = segment.ColorTop ?? Colors.Transparent;
+                    canvas.FillRectangle(x, y, w, h / 2f);
+
+                    canvas.FillColor = segment.ColorBottom ?? Colors.Transparent;
+                    canvas.FillRectangle(x, y + h / 2f, w, h / 2f);
+                }
+                else
+                {
+                    canvas.FillColor = segment.Color ?? Colors.Transparent;
+                    canvas.FillRectangle(x, y, w, h);
+                }
             }
-            else
+
+            foreach (var overlay in lane.Overlays)
             {
-                canvas.FillColor = segment.Color ?? Colors.Transparent;
-                canvas.FillRectangle(x, y, w, h);
+                var x = (float)GetX(layout, overlay.StartLocal);
+                var x2 = (float)GetX(layout, overlay.EndLocal);
+
+                canvas.FillColor = overlay.Color;
+                canvas.FillRectangle(x, y, Math.Max(1f, x2 - x), h);
             }
         }
 
-        foreach (var overlay in lane.Overlays)
+        // 2. Borders: crisp lines on top of every fill
+        var lines = CrispLines.ForDisplay();
+        var maxX = (float)layout.ContentWidth;
+        var maxY = (float)layout.ContentHeight;
+
+        canvas.FillColor = Colors.Black;
+        foreach (var (lane, y) in lanes)
         {
-            var x = (float)GetX(layout, overlay.StartLocal);
-            var x2 = (float)GetX(layout, overlay.EndLocal);
-            var w = Math.Max(1f, x2 - x);
+            foreach (var overlay in lane.Overlays)
+            {
+                var x = (float)GetX(layout, overlay.StartLocal);
+                var x2 = (float)GetX(layout, overlay.EndLocal);
+                lines.Outline(canvas, x, y, Math.Max(1f, x2 - x), h, maxX, maxY);
+            }
 
-            canvas.FillColor = overlay.Color;
-            canvas.FillRectangle(x, y, w, h);
-
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, y, w, h);
+            foreach (var segment in lane.Segments)
+            {
+                var x = (float)GetX(layout, segment.StartLocal);
+                var x2 = (float)GetX(layout, segment.EndLocal);
+                lines.Outline(canvas, x, y, Math.Max(1f, x2 - x), h, maxX, maxY);
+            }
         }
 
-        foreach (var segment in lane.Segments)
+        // 3. Text on top
+        foreach (var (lane, y) in lanes)
         {
-            var x = (float)GetX(layout, segment.StartLocal);
-            var x2 = (float)GetX(layout, segment.EndLocal);
-            var w = Math.Max(1f, x2 - x);
-
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, y, w, h);
-
-            DrawSegmentText(canvas, segment.Text, x, y, w, h);
+            foreach (var segment in lane.Segments)
+            {
+                var x = (float)GetX(layout, segment.StartLocal);
+                var x2 = (float)GetX(layout, segment.EndLocal);
+                DrawSegmentText(canvas, segment.Text, x, y, Math.Max(1f, x2 - x), h);
+            }
         }
     }
 

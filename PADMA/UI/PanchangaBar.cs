@@ -23,6 +23,36 @@ namespace PADMA.UI
             Content = _graphicsView;
         }
 
+        /// <summary>
+        /// Set on bars stacked without spacing: only the first bar in its parent layout draws a top line,
+        /// the others share the bottom line of the bar above (two lines would read as one thick border).
+        /// </summary>
+        public static readonly BindableProperty SharedSeparatorsProperty =
+            BindableProperty.Create(nameof(SharedSeparators), typeof(bool), typeof(PanchangaBar), false,
+                propertyChanged: (b, o, n) => ((PanchangaBar)b).UpdateTopLine());
+
+        public bool SharedSeparators
+        {
+            get => (bool)GetValue(SharedSeparatorsProperty);
+            set => SetValue(SharedSeparatorsProperty, value);
+        }
+
+        protected override void OnSizeAllocated(double width, double height)
+        {
+            base.OnSizeAllocated(width, height);
+            UpdateTopLine(); // the bar's position in its parent is known once it is laid out
+        }
+
+        private void UpdateTopLine()
+        {
+            var drawTopLine = !SharedSeparators || StackedBars.IsFirstInParent(this);
+            if (_drawable.DrawTopLine == drawTopLine)
+                return;
+
+            _drawable.DrawTopLine = drawTopLine;
+            _graphicsView.Invalidate();
+        }
+
         public static readonly BindableProperty DayDateProperty =
             BindableProperty.Create(
                 nameof(DayDate),

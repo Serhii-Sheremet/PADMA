@@ -9,6 +9,9 @@ public sealed class MuhurtaBarDrawable : IDrawable
     public DateTime DayDate { get; set; }              // local date (00:00)
     public MuhurtaOverviewStripe? Stripe { get; set; } // твоя модель
 
+    /// <summary>Whether the bar draws its own top line (off for stacked bars except the first).</summary>
+    public bool DrawTopLine { get; set; } = true;
+
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         var st = Stripe;
@@ -18,12 +21,6 @@ public sealed class MuhurtaBarDrawable : IDrawable
         float width = dirtyRect.Width;
         float height = dirtyRect.Height;
 
-        // Полная рамка (контур дня)
-        canvas.StrokeColor = Colors.Black;
-        canvas.StrokeSize = 1;
-        canvas.DrawRectangle(0, 0, width, height);
-
-        // Если не образуется — только подпись слева
         var font = GFont.Default;
         var fontSize = Math.Max(10f, height * 0.55f);
 
@@ -31,57 +28,84 @@ public sealed class MuhurtaBarDrawable : IDrawable
         canvas.FontSize = fontSize;
         canvas.FontColor = Colors.Black;
 
-        DrawLeftText(canvas, st.Title, x: 2, y: 0, w: width, h: height, font, fontSize);
-
-        if (!st.IsFormed || !st.StartLocal.HasValue || !st.EndLocal.HasValue)
-            return;
+        // Fills and text first; the outline and boundaries are drawn last (DrawLines), otherwise
+        // the segment fill covers the outline and stacked bars visually merge.
+        float? x1 = null, x2 = null;
 
         var dayStart = DayDate.Date;
         var dayEnd = dayStart.AddDays(1);
         var totalMinutes = (dayEnd - dayStart).TotalMinutes;
 
-        // Clamp в пределах суток
-        var segStart = st.StartLocal.Value;
-        var segEnd = st.EndLocal.Value;
+        if (st.IsFormed && st.StartLocal.HasValue && st.EndLocal.HasValue)
+        {
+            // Clamp в пределах суток
+            var segStart = st.StartLocal.Value;
+            var segEnd = st.EndLocal.Value;
 
-        if (segEnd <= dayStart || segStart >= dayEnd)
-            return;
+            if (segEnd > dayStart && segStart < dayEnd)
+            {
+                if (segStart < dayStart) segStart = dayStart;
+                if (segEnd > dayEnd) segEnd = dayEnd;
 
-        if (segStart < dayStart) segStart = dayStart;
-        if (segEnd > dayEnd) segEnd = dayEnd;
+                double startMinutes = (segStart - dayStart).TotalMinutes;
+                double endMinutes   = (segEnd   - dayStart).TotalMinutes;
 
-        double startMinutes = (segStart - dayStart).TotalMinutes;
-        double endMinutes   = (segEnd   - dayStart).TotalMinutes;
+                x1 = (float)(width * (startMinutes / totalMinutes));
+                x2 = (float)(width * (endMinutes / totalMinutes));
+            }
+        }
 
-        float x1 = (float)(width * (startMinutes / totalMinutes));
-        float x2 = (float)(width * (endMinutes / totalMinutes));
-        float wSeg = Math.Max(1f, x2 - x1);
+        if (x1.HasValue && x2.HasValue)
+        {
+            // Цветной сегмент
+            canvas.FillColor = st.SegmentColor;
+            canvas.FillRectangle(x1.Value, 0, Math.Max(1f, x2.Value - x1.Value), height);
+        }
 
-        // Цветной сегмент
-        canvas.FillColor = st.SegmentColor;
-        canvas.FillRectangle(x1, 0, wSeg, height);
+        // Если не образуется — только подпись слева
+        DrawLeftText(canvas, st.Title, x: 2, y: 0, w: width, h: height, font, fontSize);
 
-        // Вертикальные линии
+        if (x1.HasValue && x2.HasValue)
+        {
+            // --- Время ---
+            // end-time: справа от end линии (как обычно)
+            DrawLeftText(canvas, st.EndText, x: x2.Value + 3, y: 0, w: width - (x2.Value + 3), h: height, font, fontSize);
+
+            // start-time: слева от start линии, но так, чтобы текст целиком влез
+            // измеряем ширину "HH:mm"
+            var sz = canvas.GetStringSize(st.StartText, font, fontSize);
+            float startTextW = sz.Width;
+            float startX = x1.Value - 3 - startTextW;
+
+            // Не даём уйти левее 0 и не заехать на Title (минимум: после Title+gap)
+            var titleSize = canvas.GetStringSize(st.Title, font, fontSize);
+            float minX = 2 + titleSize.Width + 6; // Title + gap
+            if (startX < minX) startX = minX;
+
+            DrawLeftText(canvas, st.StartText, x: startX, y: 0, w: startTextW + 2, h: height, font, fontSize);
+        }
+
+        // Lines last, on top of fills and text.
+        var lines = CrispLines.ForDisplay();
         canvas.FillColor = Colors.Black;
-        canvas.FillRectangle(x1 - 0.5f, 0, 1, height);
-        canvas.FillRectangle(x2 - 0.5f, 0, 1, height);
 
-        // --- Время ---
-        // end-time: справа от end линии (как обычно)
-        DrawLeftText(canvas, st.EndText, x: x2 + 3, y: 0, w: width - (x2 + 3), h: height, font, fontSize);
+        if (x1.HasValue && x2.HasValue)
+        {
+            lines.VLine(canvas, x1.Value, 0, height, 0, width);
+            lines.VLine(canvas, x2.Value, 0, height, 0, width);
+        }
 
-        // start-time: слева от start линии, но так, чтобы текст целиком влез
-        // измеряем ширину "HH:mm"
-        var sz = canvas.GetStringSize(st.StartText, font, fontSize);
-        float startTextW = sz.Width;
-        float startX = x1 - 3 - startTextW;
+        DrawOutline(canvas, lines, width, height, DrawTopLine);
+    }
 
-        // Не даём уйти левее 0 и не заехать на Title (минимум: после Title+gap)
-        var titleSize = canvas.GetStringSize(st.Title, font, fontSize);
-        float minX = 2 + titleSize.Width + 6; // Title + gap
-        if (startX < minX) startX = minX;
-
-        DrawLeftText(canvas, st.StartText, x: startX, y: 0, w: startTextW + 2, h: height, font, fontSize);
+    /// <summary>Bar outline inside the bar's own bounds; the top line is optional for stacked bars.</summary>
+    internal static void DrawOutline(ICanvas canvas, CrispLines lines, float width, float height, bool drawTopLine)
+    {
+        if (drawTopLine)
+            lines.HLine(canvas, 0, 0, width, 0, height);
+        lines.HLine(canvas, height, 0, width, 0, height);
+        lines.VLine(canvas, 0, 0, height, 0, width);
+        lines.VLine(canvas, width, 0, height, 0, width);
     }
 
     private static void DrawLeftText(ICanvas canvas, string text, float x, float y, float w, float h, GFont font, float fontSize)

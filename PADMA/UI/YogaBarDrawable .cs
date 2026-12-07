@@ -9,6 +9,9 @@ public sealed class YogaBarDrawable : IDrawable
     public DateTime DayDate { get; set; }            // local date (00:00)
     public YogaOverviewStripe? Stripe { get; set; }
 
+    /// <summary>Whether the bar draws its own top line (off for stacked bars except the first).</summary>
+    public bool DrawTopLine { get; set; } = true;
+
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         var st = Stripe;
@@ -21,17 +24,21 @@ public sealed class YogaBarDrawable : IDrawable
         var fontSize = Math.Max(10f, barHeight * 0.55f);
         canvas.FontSize = fontSize;
 
-        // bar outline
-        canvas.StrokeColor = Colors.Black;
-        canvas.StrokeSize = 1;
-        canvas.DrawRectangle(0, 0, width, height);
+        var lines = CrispLines.ForDisplay();
+        var boundaryXs = new List<float>();
 
         var dayStart = st.DayStartLocal.Date;
         var dayEnd = dayStart.AddDays(1);
         var totalMinutes = (dayEnd - dayStart).TotalMinutes;
-        if (totalMinutes <= 0) return;
+        if (totalMinutes <= 0)
+        {
+            canvas.FillColor = Colors.Black;
+            MuhurtaBarDrawable.DrawOutline(canvas, lines, width, height, DrawTopLine);
+            return;
+        }
 
-        // 1) draw background segments (behind the text)
+        // 1) background segments (behind the text), with boundary texts.
+        // Boundary lines are only collected here and drawn last, on top of every fill.
         foreach (var seg in st.Segments)
         {
             var segStart = seg.StartLocal;
@@ -52,24 +59,28 @@ public sealed class YogaBarDrawable : IDrawable
             canvas.FillColor = st.SegmentColor;
             canvas.FillRectangle(x1, 0, wSeg, height);
 
-            // boundary line and text
-            canvas.FillColor = Colors.Black;
-
             if (seg.ShowStartBoundary)
             {
-                canvas.FillRectangle(x1 - 0.5f, 0, 1, height);
+                boundaryXs.Add(x1);
                 DrawLeftText(canvas, seg.StartText, x1 + 3, 0, width - (x1 + 3), height);
             }
 
             if (seg.ShowEndBoundary)
             {
-                canvas.FillRectangle(x2 - 0.5f, 0, 1, height);
+                boundaryXs.Add(x2);
                 DrawLeftText(canvas, seg.EndText, x2 + 3, 0, width - (x2 + 3), height);
             }
         }
 
-        // 2) draw the title on top of everything (over the segments)
+        // 2) the title on top of the segments
         DrawLeftText(canvas, st.Title, 2, 0, width, height);
+
+        // 3) lines last, so no fill can cover them
+        canvas.FillColor = Colors.Black;
+        foreach (var x in boundaryXs)
+            lines.VLine(canvas, x, 0, height, 0, width);
+
+        MuhurtaBarDrawable.DrawOutline(canvas, lines, width, height, DrawTopLine);
     }
 
     private static void DrawLeftText(ICanvas canvas, string text, float x, float y, float w, float h)

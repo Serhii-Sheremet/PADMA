@@ -88,27 +88,27 @@
                             <!-- Panchanga bars (larger than on the calendar) -->
                             <VerticalStackLayout Spacing="0" Margin="0,0,0,2">
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.NakshatraSegments}" />
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.TaraBalaSegments}" />
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.TithiSegments}" />
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.KaranaSegments}" />
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.NityaYogaSegments}" />
 
-                                <local:PanchangaBar Margin="0" HeightRequest="24"
+                                <local:PanchangaBar SharedSeparators="True" Margin="0" HeightRequest="24"
                                         DayDate="{Binding Day.Date}"
                                         Segments="{Binding Day.ChandraBalaSegments}" />
                             </VerticalStackLayout>
@@ -120,7 +120,7 @@
                                                  BindableLayout.ItemsSource="{Binding Overview.PlanetStripes}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <local:PanchangaBar HeightRequest="24"
+                                        <local:PanchangaBar SharedSeparators="True" HeightRequest="24"
                                                             DayDate="{Binding DayDate}"
                                                             Segments="{Binding Segments}" />
                                     </DataTemplate>
@@ -134,7 +134,7 @@
 
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <local:MuhurtaBar HeightRequest="24"
+                                        <local:MuhurtaBar SharedSeparators="True" HeightRequest="24"
                                               DayDate="{Binding DayStartLocal}"
                                               Stripe="{Binding .}" />
                                     </DataTemplate>
@@ -147,7 +147,7 @@
                                      BindableLayout.ItemsSource="{Binding Overview.YogaStripes}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <local:YogaBar HeightRequest="24"
+                                        <local:YogaBar SharedSeparators="True" HeightRequest="24"
                                            DayDate="{Binding DayStartLocal}"
                                            Stripe="{Binding .}" />
                                     </DataTemplate>

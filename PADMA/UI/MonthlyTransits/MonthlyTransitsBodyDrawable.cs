@@ -179,16 +179,16 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
             canvas.FillRectangle(x, innerY + innerH / 2f, w, innerH / 2f);
         }
 
-        // Masa segment borders: show where a new Masa starts/ends.
+        // Masa segment borders: show where a new Masa starts/ends (crisp, after all fills).
+        var lines = CrispLines.ForDisplay();
+        canvas.FillColor = Colors.Black;
         foreach (var segment in band.MasaSegments)
         {
             float x = (float)GetX(layout, segment.StartLocal);
             float x2 = (float)GetX(layout, segment.EndLocal);
             float w = Math.Max(1, x2 - x);
 
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, innerY, w, innerH);
+            lines.Outline(canvas, x, innerY, w, innerH, (float)layout.ContentWidth, h);
         }
 
         // text again on top, so overlays do not hide Masa label
@@ -213,6 +213,9 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
         if (data == null)
             return;
 
+        // (lane, top Y) for every lane of every planet shown
+        var lanes = new List<(MonthlyTransitLane Lane, float Y)>();
+
         foreach (var group in data.PlanetGroups)
         {
             int planetIndex = layout.Planets
@@ -225,25 +228,67 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
 
             for (int laneIndex = 0; laneIndex < group.Lanes.Count; laneIndex++)
             {
-                var lane = group.Lanes[laneIndex];
-
                 float y = (float)(
                     layout.TopBandHeight +
                     planetIndex * layout.PlanetGroupHeight +
                     laneIndex * layout.LaneHeight);
 
-                DrawLaneSegments(canvas, layout, lane, y);
+                lanes.Add((group.Lanes[laneIndex], y));
+            }
+        }
+
+        // Three passes across the WHOLE grid. Drawing lane by lane let the next lane's fill cover
+        // half of the previous lane's bottom border, so parallel lanes visually merged.
+
+        // 1. Fills: base segments, then overlays (for example Mrityu Bhaga) over them
+        foreach (var (lane, y) in lanes)
+        {
+            DrawLaneFills(canvas, layout, lane, y);
+            DrawLaneOverlayFills(canvas, layout, lane, y);
+        }
+
+        // 2. Borders: crisp lines on top of every fill
+        var lines = CrispLines.ForDisplay();
+        float maxX = (float)layout.ContentWidth;
+        float maxY = (float)layout.ContentHeight;
+        float h = (float)layout.LaneHeight;
+
+        canvas.FillColor = Colors.Black;
+        foreach (var (lane, y) in lanes)
+        {
+            foreach (var overlay in lane.Overlays)
+            {
+                float x = (float)GetX(layout, overlay.StartLocal);
+                float x2 = (float)GetX(layout, overlay.EndLocal);
+                lines.Outline(canvas, x, y, Math.Max(1, x2 - x), h, maxX, maxY);
+            }
+
+            foreach (var segment in lane.Segments)
+            {
+                float x = (float)GetX(layout, segment.StartLocal);
+                float x2 = (float)GetX(layout, segment.EndLocal);
+                lines.Outline(canvas, x, y, Math.Max(1, x2 - x), h, maxX, maxY);
+            }
+        }
+
+        // 3. Text must be the top layer
+        foreach (var (lane, y) in lanes)
+        {
+            foreach (var segment in lane.Segments)
+            {
+                float x = (float)GetX(layout, segment.StartLocal);
+                float x2 = (float)GetX(layout, segment.EndLocal);
+                DrawSegmentText(canvas, segment.Text, x, y, Math.Max(1, x2 - x), h);
             }
         }
     }
 
-    private static void DrawLaneSegments(
+    private static void DrawLaneFills(
         ICanvas canvas,
         MonthlyTransitsLayout layout,
         MonthlyTransitLane lane,
         float y)
     {
-        // 1. Base segment fills
         foreach (var segment in lane.Segments)
         {
             float x = (float)GetX(layout, segment.StartLocal);
@@ -265,44 +310,14 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
                 canvas.FillRectangle(x, y, w, h);
             }
         }
-
-        // 2. Overlay segments, for example Mrityu Bhaga
-        DrawLaneOverlays(canvas, layout, lane, y);
-
-        // 3. Segment borders
-        foreach (var segment in lane.Segments)
-        {
-            float x = (float)GetX(layout, segment.StartLocal);
-            float x2 = (float)GetX(layout, segment.EndLocal);
-            float w = Math.Max(1, x2 - x);
-            float h = (float)layout.LaneHeight;
-
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, y, w, h);
-        }
-
-        // 4. Text must be the top layer
-        foreach (var segment in lane.Segments)
-        {
-            float x = (float)GetX(layout, segment.StartLocal);
-            float x2 = (float)GetX(layout, segment.EndLocal);
-            float w = Math.Max(1, x2 - x);
-            float h = (float)layout.LaneHeight;
-
-            DrawSegmentText(canvas, segment.Text, x, y, w, h);
-        }
     }
 
-    private static void DrawLaneOverlays(
+    private static void DrawLaneOverlayFills(
         ICanvas canvas,
         MonthlyTransitsLayout layout,
         MonthlyTransitLane lane,
         float y)
     {
-        if (lane.Overlays.Count == 0)
-            return;
-
         foreach (var overlay in lane.Overlays)
         {
             float x = (float)GetX(layout, overlay.StartLocal);
@@ -312,11 +327,6 @@ public sealed class MonthlyTransitsBodyDrawable : IDrawable
 
             canvas.FillColor = overlay.Color;
             canvas.FillRectangle(x, y, w, h);
-
-            // Optional. If it looks too noisy, remove these 3 lines.
-            canvas.StrokeColor = Colors.Black;
-            canvas.StrokeSize = 0.5f;
-            canvas.DrawRectangle(x, y, w, h);
         }
     }
 
