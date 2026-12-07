@@ -437,6 +437,9 @@ public partial class YearlyPlanetTransitsPage : ContentPage, PADMA.UI.IBusyOverl
             }
 
             // Off the UI thread: on iOS a synchronous calculation blocks rendering, so the busy overlay never appears.
+            // Swiss Ephemeris state is per thread: SwissService.EnsureThreadReady() (called by every
+            // Swiss entry point) gives this pool thread the ephemeris path, otherwise it would
+            // silently fall back to the 3x slower Moshier ephemeris.
             var data = await Task.Run(() => _dataService.BuildAsync(requestedYear));
 
             // A year may have changed while the calculation was running.

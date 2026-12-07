@@ -112,8 +112,13 @@ public sealed class YearlyPlanetTransitsViewModel : INotifyPropertyChanged
             return;
         }
 
-        // A noon sample in the middle of the year avoids midnight/DST edge cases.
-        var sampleLocal = new DateTime(Year, 7, 1, 12, 0, 0, DateTimeKind.Unspecified);
+        // Same as the calendar/monthly header: the offset of the current month (in the shown year),
+        // sampled at noon on the 15th to avoid midnight/DST edge cases. A fixed mid-year sample
+        // showed summer time (e.g. UTC+02:00) in winter.
+        var today = DateTime.Today;
+        var sampleLocal = new DateTime(
+            Year, today.Month, Math.Min(15, DateTime.DaysInMonth(Year, today.Month)),
+            12, 0, 0, DateTimeKind.Unspecified);
         var offset = ctx.TimeZoneInfo.GetUtcOffset(sampleLocal);
         var offsetText = FormatUtcOffset(offset);
 

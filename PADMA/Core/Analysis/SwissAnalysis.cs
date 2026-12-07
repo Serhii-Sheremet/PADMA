@@ -1419,6 +1419,10 @@ namespace PADMA.Core.Analysis
             var result = new List<EclipseData>();
             if (toUtc <= fromUtc) return result;
 
+            // Direct native calls below: make sure this thread has the ephemeris path
+            // (the native state is per thread, see SwissService._threadReady).
+            SwissService.EnsureThreadReady();
+
             var sb = new StringBuilder(256);
             var tret = new double[10];
 

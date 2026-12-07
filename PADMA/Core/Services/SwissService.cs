@@ -16,6 +16,26 @@ namespace PADMA.Core.Services
     {
         private static bool _initialized;
 
+        // Ephemeris folder, set once by InitializeEphemerisPathAsync.
+        private static string? _ephePath;
+
+        // WHY PER-THREAD INITIALIZATION (fixed 2026-12-07):
+        // The native Swiss Ephemeris library is built thread-local (TLS): its whole state, i.e. the
+        // ephemeris path, open .se1 files and sidereal mode, exists separately for each thread.
+        // InitializeEphemerisPathAsync used to call swe_set_ephe_path on the main thread only.
+        // When calculations moved to background threads (Task.Run in the yearly transits page, for
+        // the iOS busy overlay, and in the monthly transits tooltip), those threads had no path:
+        // swe_calc_ut reported "SwissEph file 'sepl_18.se1' not found in PATH
+        // '.:/users/ephe2/:/users/ephe/'" in serr and SILENTLY fell back to the built-in Moshier
+        // ephemeris (SEFLG_MOSEPH bit in the returned flags). No exception, just about 3x slower
+        // (a year of transits took 10.3 s instead of 3.5 s on the emulator, minutes on a phone) and
+        // computed by Moshier instead of the ephemeris files.
+        // Fix: remember the path once (_ephePath) and let every Swiss entry point call
+        // EnsureThreadReady(), which sets the path and Lahiri mode once per thread.
+        // Any new code that calls SwissEphemerisNative directly must call EnsureThreadReady() too.
+        [ThreadStatic]
+        private static bool _threadReady;
+
         /// <summary>
         /// Initializes the Swiss Ephemeris path depending on the platform.
         /// </summary>
@@ -27,7 +47,7 @@ namespace PADMA.Core.Services
                         string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Raw", "ephe");
                         if (!Directory.Exists(path))
                             throw new DirectoryNotFoundException($"Ephemeris folder not found: {path}");
-                        SwissEphemerisNative.swe_set_ephe_path(path);
+                        _ephePath = path;
             #elif ANDROID || IOS
                 try
                 {
@@ -57,7 +77,7 @@ namespace PADMA.Core.Services
                         try { File.Delete(zipPath); } catch { /* ignore */ }
                     }
 
-                    SwissEphemerisNative.swe_set_ephe_path(targetDir);
+                    _ephePath = targetDir;
                 }
                 catch (Exception ex)
                 {
@@ -67,14 +87,28 @@ namespace PADMA.Core.Services
                         "Make sure Resources/Raw/ephe.zip exists and has Build Action = MauiAsset.", ex);
                 }
             #else
-                string defaultPath = Path.Combine(AppContext.BaseDirectory, "Resources", "Raw", "ephe");
-                SwissEphemerisNative.swe_set_ephe_path(defaultPath);
+                _ephePath = Path.Combine(AppContext.BaseDirectory, "Resources", "Raw", "ephe");
             #endif
 
-            // set default sidereal mode (Lahiri ayanamsha)
+            _initialized = true;
+            EnsureThreadReady();
+        }
+
+        /// <summary>
+        /// Points the native library at the ephemeris files on the CURRENT thread (once per thread).
+        /// Must run before any Swiss Ephemeris call, as calculations also run on background threads.
+        /// </summary>
+        public static void EnsureThreadReady()
+        {
+            if (_threadReady || _ephePath == null)
+                return;
+
+            SwissEphemerisNative.swe_set_ephe_path(_ephePath);
+
+            // default sidereal mode (Lahiri ayanamsha)
             SwissEphemerisNative.swe_set_sid_mode(SweConst.SE_SIDM_LAHIRI, 0, 0);
 
-            _initialized = true;
+            _threadReady = true;
         }
 
         /// <summary>
@@ -86,6 +120,7 @@ namespace PADMA.Core.Services
         /// <returns>Array: [longitude, latitude, distance, speedLong]</returns>
         public static double[] GetPlanetPosition(DateTime utcDate, int planetId, EAppSetting nodeType)
         {
+            EnsureThreadReady();
             if (!SwissUtility.IsSupportedPlanet(planetId))
                 throw new ArgumentException($"Unsupported planetId {planetId}. Ketu is handled separately.", nameof(planetId));
 
@@ -142,11 +177,13 @@ namespace PADMA.Core.Services
         /// </summary>
         public static void SetSiderealMode(int sidMode = SweConst.SE_SIDM_LAHIRI)
         {
+            EnsureThreadReady();
             SwissEphemerisNative.swe_set_sid_mode(sidMode, 0, 0);
         }
 
         public static void SetTopo(double geolon, double geolan, double geoalt)
         {
+            EnsureThreadReady();
             SwissEphemerisNative.swe_set_topo(geolon, geolan, geoalt);
         }
 
@@ -156,6 +193,7 @@ namespace PADMA.Core.Services
         /// </summary>
         public static double GetAyanamsa(DateTime utcDate)
         {
+            EnsureThreadReady();
             SwissEphemerisNative.swe_set_sid_mode(SweConst.SE_SIDM_LAHIRI, 0, 0);
 
             double jd = SwissEphemerisNative.swe_julday(
@@ -216,6 +254,7 @@ namespace PADMA.Core.Services
             double altitude,
             char hsys = 'O')
         {
+            EnsureThreadReady();
             // Convert to Julian day
             double jut = dateTimeUtc.Hour + dateTimeUtc.Minute / 60.0 + dateTimeUtc.Second / 3600.0;
             double tjd_ut = SwissEphemerisNative.swe_julday(
@@ -249,6 +288,7 @@ namespace PADMA.Core.Services
         /// </summary>
         public static DateTime? CalculateSunriseForDateAndLocation(DateTime dateUtc, double latitude, double longitude, double altitude = 0)
         {
+            EnsureThreadReady();
             try
             {
                 int ipl = SweConst.SE_SUN;
@@ -316,6 +356,7 @@ namespace PADMA.Core.Services
         /// </summary>
         public static DateTime? CalculateSunsetForDateAndLocation(DateTime dateUtc, double latitude, double longitude, double altitude = 0)
         {
+            EnsureThreadReady();
             try
             {
                 int ipl = SweConst.SE_SUN;
