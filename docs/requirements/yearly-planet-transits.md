@@ -146,18 +146,23 @@ calculation and layout unit used to position transit boundaries correctly.
 
 ### 6.2 Transit lanes
 
-The initial yearly view contains:
+The yearly view contains:
 
 1. Masa/Shunya lane;
 2. Sun;
-3. Moon;
-4. Mars;
-5. Mercury;
-6. Jupiter;
-7. Venus;
-8. Saturn;
-9. Rahu;
-10. Ketu.
+3. Mars;
+4. Mercury;
+5. Jupiter;
+6. Venus;
+7. Saturn;
+8. Rahu;
+9. Ketu.
+
+The Moon is deliberately not shown on the yearly view. It changes sign, nakshatra, pada and
+Tara Bala every couple of days, so at a year's scale its lanes are only dense color noise
+with no readable signal. The Moon stays on the Monthly Planet Transits page, and the
+Masa/Shunya lane still uses Moon data for its own calculation. The desktop app (PAD) made
+the same decision.
 
 Each planet may contain the same compact sub-lanes already used by the Monthly Planet
 Transits page where those sub-lanes are meaningful for the yearly overview.

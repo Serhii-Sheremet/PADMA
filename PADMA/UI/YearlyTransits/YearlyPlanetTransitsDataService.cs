@@ -18,7 +18,6 @@ public sealed class YearlyPlanetTransitsDataService
     private static readonly EPlanet[] PlanetOrder =
     [
         EPlanet.SUN,
-        EPlanet.MOON,
         EPlanet.MARS,
         EPlanet.MERCURY,
         EPlanet.JUPITER,

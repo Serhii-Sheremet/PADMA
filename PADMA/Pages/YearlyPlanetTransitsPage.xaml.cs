@@ -63,7 +63,6 @@ public partial class YearlyPlanetTransitsPage : ContentPage, PADMA.UI.IBusyOverl
     private static readonly EPlanet[] PlanetOrder =
     [
         EPlanet.SUN,
-        EPlanet.MOON,
         EPlanet.MARS,
         EPlanet.MERCURY,
         EPlanet.JUPITER,
