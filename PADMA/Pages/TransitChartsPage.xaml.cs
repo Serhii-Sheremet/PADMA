@@ -9,8 +9,43 @@ using System.ComponentModel;
 
 namespace PADMA.Pages
 {
-    public partial class TransitChartsPage : ConfigBasePage
+    public partial class TransitChartsPage : ConfigBasePage, PADMA.UI.IBusyOverlayHost
     {
+        private bool _isBusy;
+        public new bool IsBusy
+        {
+            get => _isBusy;
+            set
+            {
+                if (_isBusy == value) return;
+                _isBusy = value;
+                OnPropertyChanged(nameof(IsBusy));
+            }
+        }
+
+        private string _busyText = "Please wait…";
+        public string BusyText
+        {
+            get => _busyText;
+            set
+            {
+                if (_busyText == value) return;
+                _busyText = value;
+                OnPropertyChanged(nameof(BusyText));
+            }
+        }
+
+        public async Task RunBusyAsync(string text, Func<Task> action)
+        {
+            BusyText = text;
+            IsBusy = true;
+
+            await Task.Yield(); // give the UI time to show the overlay
+
+            try { await action(); }
+            finally { IsBusy = false; }
+        }
+
         private bool _showCurrentTransits = true;
         private bool _maximumTransitDateMessageShown;
         private bool _minimumTransitDateMessageShown;
@@ -179,18 +214,28 @@ namespace PADMA.Pages
 
         protected override async void OnCloseClicked(object sender, EventArgs e)
         {
-            ResetTransientUiState();
-            await Shell.Current.GoToAsync("//main", true);
+            await CloseToCalendarAsync();
         }
 
         protected override bool OnBackButtonPressed()
         {
-            Dispatcher.Dispatch(async () =>
+            Dispatcher.Dispatch(async () => await CloseToCalendarAsync());
+            return true;
+        }
+
+        // The calendar rebuilds its month grid on the UI thread when shown: keep the overlay up meanwhile.
+        private async Task CloseToCalendarAsync()
+        {
+            if (IsBusy)
+                return;
+
+            var lang = DataCache.Instance.CurrentLanguageCode;
+            await RunBusyAsync(Localization.GetLocalizedText("Please wait…", lang), async () =>
             {
                 ResetTransientUiState();
                 await Shell.Current.GoToAsync("//main");
+                await Task.Yield();
             });
-            return true;
         }
 
         private void ResetTransientUiState()

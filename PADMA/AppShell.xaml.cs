@@ -222,11 +222,11 @@ public partial class AppShell : Shell, INotifyPropertyChanged
 
     protected override void OnNavigating(ShellNavigatingEventArgs args)
     {
-        // Switching to the calendar from the flyout rebuilds its month grid on the UI thread (~2 s on iOS)
-        // while the flyout stays open and frozen. Close the flyout first and show the current page's
-        // busy overlay, then navigate. Pages that navigate programmatically already run under their own overlay
-        // (IsBusy == true), so those navigations are left untouched.
-#if IOS
+        // Switching to the calendar from the flyout rebuilds its month grid on the UI thread (~2 s on iOS,
+        // shorter but still a visible freeze on Android) while the flyout stays open and frozen. Close the
+        // flyout first and show the current page's busy overlay, then navigate. All platforms: a short
+        // "please wait" is friendlier than a frozen menu. Pages that navigate programmatically already run
+        // under their own overlay (IsBusy == true), so those navigations are left untouched.
         if (!_isRedirectingToCalendar &&
             args.CanCancel &&
             args.Source == ShellNavigationSource.ShellItemChanged &&
@@ -238,7 +238,6 @@ public partial class AppShell : Shell, INotifyPropertyChanged
             Dispatcher.Dispatch(async () => await NavigateToCalendarWithOverlayAsync(host));
             return;
         }
-#endif
 
         base.OnNavigating(args);
     }

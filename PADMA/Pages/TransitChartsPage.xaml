@@ -848,7 +848,28 @@
             </VerticalStackLayout>
         </Border>
 
-        
+        <!-- Busy overlay (e.g. while switching to the calendar) -->
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
+              AbsoluteLayout.LayoutFlags="All"
+              IsVisible="{Binding IsBusy, FallbackValue=False}"
+              InputTransparent="False"
+              BackgroundColor="#80000000"
+              ZIndex="999">
+
+            <VerticalStackLayout HorizontalOptions="Center"
+                                 VerticalOptions="Center"
+                                 Spacing="12">
+
+                <ActivityIndicator IsRunning="True"
+                                   WidthRequest="48"
+                                   HeightRequest="48" />
+
+                <Label Text="{Binding BusyText}"
+                       TextColor="White"
+                       FontSize="Medium"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
 
     </AbsoluteLayout>
 </ui:ConfigBasePage>
