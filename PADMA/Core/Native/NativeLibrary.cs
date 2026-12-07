@@ -9,8 +9,6 @@ internal static class NativeLibrary
 #elif IOS
     // Statically linked from Platforms/iOS/libswe.xcframework
     public const string LibName = "__Internal";
-#elif MACCATALYST
-    public const string LibName = "libswe.dylib";
 #else
     public const string LibName = "swedll64.dll"; // fallback
 #endif

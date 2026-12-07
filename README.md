@@ -40,7 +40,6 @@ It provides detailed analysis of planetary transits, nakshatras, yogas, and othe
 | Android 7.0+ | ✅ Released — [Google Play](https://play.google.com/store/apps/details?id=com.ssheremet.padma) |
 | iOS | ✅ Works — not yet published on the App Store |
 | Windows | ✅ Works — mobile-oriented UI |
-| macOS (Mac Catalyst) | ✅ Works — mobile-oriented UI |
 
 A separate desktop application for Windows and macOS, with a native desktop UI built on the same calculation engine, is being developed in parallel. For more details, please contact the [author](https://github.com/Serhii-Sheremet).
 
